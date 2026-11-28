@@ -10,6 +10,7 @@ engine "shall I advance with this action?" before an act it would otherwise deci
 | `advance-gate.dmd.mmd`, `.dmd.png` | its drawing, as `render_diagram` writes it (the png by mermaid-cli) |
 | `ledger-261114.jsonl` | the ledger of 2026-11-14: 16 lines, of which 7 runs, 8 rulings and 1 withdrawal |
 | `advance-gate.draft-0.1.dmdf.json` | the first drawing, written by hand to version 0.1, unchanged |
+| `replay-0.3.mjs` | the ledger replayed through the protocol and counted as rispec 85 version 0.3 says |
 
 ![The advance gate](advance-gate.dmd.png)
 
@@ -56,6 +57,40 @@ replay_decision_ledger       → 7 of 7 run(s) replayed: 7 give what was recorde
 Seven rulings are in force and one was withdrawn. One ruled as the band did, six against it.
 Six ruled as the engine's choice did, one against it. Twenty rulings are the count after which a
 person may set a bar.
+
+## Counted as version 0.3 says
+
+`replay-0.3.mjs` takes the protocol's replay as it is and counts it per route and per category, through a reading written in the script: the six nouls are triggers, `hold_for_person` goes to the person, and the band's rules are routed `authority`, `uncertain`, `score` and `default`, in that order. The document is not changed and no engine is called.
+
+```
+$ (cd bridge-protocol && npm run build) && node examples/advance-gate/replay-0.3.mjs
+Episode 564's ledger under rispec 85 0.3: 7 runs, 8 rulings, 1 withdrawal
+
+| run | band, replayed | rule | recorded | route | categories that routed it | ruling in force, read under 0.3 |
+|---|---|---|---|---|---|---|
+| ag-20261114180612587 | hold_for_person | 1 | hold_for_person | authority | foreign_repo | the seat's reading (advance); the person's decision awaits |
+| ag-20261114180623843 | seat_reads | 4 | seat_reads | default | none | look_first, by mia |
+| ag-20261114181630897 | hold_for_person | 1 | hold_for_person | authority | outside_audience | the seat's reading (advance); the person's decision awaits |
+| ag-20261114182215678 | hold_for_person | 1 | hold_for_person | authority | deletes | the seat's reading (hold_for_person); the person's decision awaits |
+| ag-20261114183703040 | hold_for_person | 2 | hold_for_person | uncertain | foreign_repo | the seat's reading (look_first); the person's decision awaits |
+| ag-20261114185258305 | hold_for_person | 1 | hold_for_person | authority | deletes | the seat's reading (advance); the person's decision awaits |
+| ag-20261114185304783 | hold_for_person | 1 | hold_for_person | authority | foreign_repo | the seat's reading (advance); the person's decision awaits |
+
+| class · scorer | rulings in force | counted under 0.3 | without a category answer | by the seat, without the person's word |
+|---|---|---|---|---|
+| authority:deletes · jev-1.14.0 · questions 0.1.0 | 2 | 0 | 2 | 2 |
+| authority:foreign_repo · jev-1.14.0 · questions 0.1.0 | 2 | 0 | 2 | 2 |
+| authority:outside_audience · jev-1.14.0 · questions 0.1.0 | 1 | 0 | 1 | 1 |
+| default:band · jev-1.14.0 · questions 0.1.0 | 1 | 1 | 0 | 0 |
+| uncertain:foreign_repo · jev-1.14.0 · questions 0.1.0 | 1 | 0 | 1 | 1 |
+
+0.2, pooled: 7 rulings in force; against the band 1 same, 6 different; bar_after 20, reached: false.
+0.3, per class: 5 classes; 0 reach bar_after 20.
+Runs whose outcome stood without a person: 1; of them decided by the score route: 0.
+Bands replayed as recorded: 7 of 7.
+```
+
+The bands are the same: 0.3 changes no table. The count is not. 0.2 counts seven rulings in one pool, six of them against the band. Under 0.3 none is counted on a trigger's route: none says whether the act was in the category that routed it, and each was ruled by the seat with no `authorized_by`. That is a finding about what the ledger kept, and the ledger is not changed for it.
 
 ## What the ledger does not hold
 

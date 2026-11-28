@@ -4,11 +4,11 @@
 > References: Spec 70 (SMDF Format), Spec 80 (ERDF Format), Spec 81 (SQDF Format), Spec 82 (System Definition), Spec 83 (The Stage and the Marks); OMG Decision Model and Notation (DMN) 1.5
 
 **Spec ID**: 85
-**Version**: 0.2
-**Status**: proposed, with a first working version. Its name, its extension and the questions at the end belong to Guillaume (Episode 121's format circle, Episode 564). It is not merged before he answers them.
-**Implementation**: `bridge-protocol/src/decision/` (types, the rule language, validation, typed answers, the evaluator, the engine request, the ledger replay), `bridge-protocol/src/render/mermaidDecisions.ts`, `bridge-protocol/src/system/` (membership and D008), `mcp/src/decision.ts` (the tools). The canvas does not draw a decision model yet.
+**Version**: 0.3
+**Status**: proposed, with a first working version of what 0.2 specified. Its name, its extension, the questions at the end and every bar's value belong to Guillaume (Episode 121's format circle, Episode 564). It is not merged before he answers them.
+**Implementation**: `bridge-protocol/src/decision/` (types, the rule language, validation, typed answers, the evaluator, the engine request, the ledger replay), `bridge-protocol/src/render/mermaidDecisions.ts`, `bridge-protocol/src/system/` (membership and D008), `mcp/src/decision.ts` (the tools). The canvas does not draw a decision model yet. What 0.3 adds (triggers and routes, counting per category, the decision instance and its review) is specified and not implemented. `examples/advance-gate/replay-0.3.mjs` replays Episode 564's ledger through the protocol's evaluator and counts it as 0.3 says, so the difference is measured before anything is built.
 **First documents**: `examples/advance-gate/advance-gate.dmdf.json`, which is Episode 564's advance gate written to this version, with its ledger of 2026-11-14. The first drawing, written by hand to version 0.1, is kept beside it as `advance-gate.draft-0.1.dmdf.json`.
-**Origin**: jgwill/smcraft#32. Guillaume, 2026-11-14: "I was really thinking about upgrading the factory to support a fourth new type of diagram, which is a decision model that is based on try to represent what you try to do when you use that decision engine to help you choose. So I would have a representation about the decision model ... I'm pretty sure there is a diagram type that enable us to actually represent decisions." Grounded in `miadi-foundation:decision-modelling-notations` (held by Episode 564). Version 0.2 takes what fits from a research report Guillaume sent the Factory on 2026-11-18 and from the Factory's assessment of it (both in Episode 564, `decision-diagram-report-261118/`).
+**Origin**: jgwill/smcraft#32. Guillaume, 2026-11-14: "I was really thinking about upgrading the factory to support a fourth new type of diagram, which is a decision model that is based on try to represent what you try to do when you use that decision engine to help you choose. So I would have a representation about the decision model ... I'm pretty sure there is a diagram type that enable us to actually represent decisions." Grounded in `miadi-foundation:decision-modelling-notations` (held by Episode 564). Version 0.2 takes what fits from a research report Guillaume sent the Factory on 2026-11-18 and from the Factory's assessment of it (both in Episode 564, `decision-diagram-report-261118/`). Version 0.3 adds what Episode 564 holds as of 2026-11-28 (the gate in live use, its ledger, a second document) and Guillaume's requirement that when a decision is questioned, he and the session that made it can stand in front of the decision diagram together and review how the decision actually happened. A research pass Guillaume commissioned on 2026-11-28, on how multi-agent systems reach decisions with their human, was written for a discussion. It is background here, and a section that draws on it says so.
 
 ## Creative Intent
 
@@ -21,7 +21,9 @@ A declarative JSON document where a person and an agent draw a decision the Fact
 3. A decision engine's call is generated from the document, so the drawing and the call cannot disagree
 4. A recorded run replays through the document with no call to an engine: the same snapshot and the same answers give the same outcome and the same rule trace in every caller
 5. A decision whose outcome fires an event of a machine, or reads an entity, is checked against the drawings that define those names (Spec 82)
-6. The rulings kept on a decision are counted against what they answered, so a person can set its bars from them
+6. The rulings kept on a decision are counted against what they answered, category by category, so a person can set its bars from them
+7. A category the person's authority covers stays theirs whatever the rulings say: a bar sets how sure the engine must be that an act is in it, never who decides it
+8. Every decision actually made is an instance pinned to the version and hash of the diagram it ran on. When it is questioned, the person and the session that made it review it on that diagram, with the path it took drawn on it
 
 ## Why DMN, and what the loom adds
 
@@ -32,11 +34,13 @@ The loom keeps that vocabulary and adds two kinds of logic DMN does not have:
 - a **question** put to a decision engine, answered with a typed judgment (Jev's `noul`, `choice`, `score`, Episode 564 study part 1.3);
 - a **person**, a decision that a seat or a person rules, so the drawing says where control moves back to a person (`miadi-foundation:delegation-and-adjustable-autonomy`, transfer of control).
 
-Three boundaries follow, and the format holds each one mechanically:
+Five boundaries follow. The loom holds the first three mechanically, and 0.3 specifies the last two:
 
 1. **The engine makes judgments, a table makes the decision.** A question's answer is typed, and a rule reads it through that type. A rule that reads a judgment as one bare number is refused (D014).
 2. **A person's ruling is a decision of its own, never a fallback.** Nothing computed produces it: no rule, no bar, no failure route. Until a ruling is recorded it is `awaiting_owner`, and whatever reads it waits with it.
 3. **What is asked is kept apart from who answers.** The provider and its model are in `binding`. No question names them (D017).
+4. **Authority is read before any score.** A question that asks whether an act falls in a category the person holds is a trigger. Its rules come first, they end at a person, and no count of rulings removes them (Authority before scoring).
+5. **The document is the decision type, and a decision made is an instance.** A type changes only by a new version. An instance is pinned to the version it ran on and is never edited (The decision instance).
 
 FEEL is not adopted. A table's rules are written twice: in words, for the person who reads the drawing, and in a small rule language the loom runs. The format is DMN-inspired. It claims no DMN interchange.
 
@@ -46,20 +50,22 @@ FEEL is not adopted. A table's rules are written twice: in words, for the person
 
 ```json
 {
-  "settings": { "namespace": "...", "name": "...", "description": "...", "notes": "...", "version": "0.1.0" },
+  "settings": { "namespace": "...", "name": "...", "description": "...", "notes": "...", "version": "0.1.0", "supersedes": { "version": "...", "sha256": "..." } },
   "binding": { "provider": "...", "model": "jev-1.14.0", "timeout_ms": 60000, "credentials": "JEV_AI_API_KEY" },
   "inputs": [ { "name": "...", "description": "...", "entity": "...", "type": "string | number | boolean" } ],
   "knowledge": [ { "name": "...", "kind": "source | model | authority", "ref": "...", "description": "..." } ],
   "groups": [ { "name": "...", "questions": ["..."], "description": "..." } ],
-  "bars": [ { "name": "...", "value": 0.5, "set_by": "...", "calibrated_from": 0, "description": "..." } ],
+  "bars": [ { "name": "...", "value": 0.5, "category": "...", "set_by": "...", "calibrated_from": 0, "description": "..." } ],
   "decisions": [ { "name": "...", "logic": { "kind": "question | table | person" }, "requires": ["..."], "knowledge": ["..."], "authority": ["..."], "outcomes": ["..."], "machine": "...", "event": "...", "events": { "<outcome>": "<event>" } } ],
   "rulings": { "ledger": "...", "snapshot": "...", "key": "decision_id", "bar_after": 20, "decision": "...", "record": { } }
 }
 ```
 
-### Definition version — `settings.version`
+### Definition version — `settings.version`, `settings.supersedes`
 
 Every document states its version (D012), and every run records it. A ruling is then always read against the rules it answered. The replay says so when a recorded run names another version than the document's.
+
+The document is never edited in place. A change of any kind, a bar's value included, is a new version: `settings.version` is raised, and `settings.supersedes` names the version it replaces with that file's sha256 (D023). The file it replaces is kept, so every instance can still open the version it ran on.
 
 ### DmdInput (DMN Input Data)
 
@@ -107,6 +113,7 @@ When a decision drives a machine, every outcome fires an event (D013), and each 
 | `options` | A choice's options, each with what makes it the one. 2 to 255. A choice decides one of its options: when it also writes `outcomes`, they are the same names |
 | `levels` | A score's levels, lowest first. 2 to 10 |
 | `rotate` | The options' order changes per call and the order used is recorded (study jaggedness item 8). Options that rotate are named with words: a JSON object written by JavaScript puts a key that is a whole number first, so `"1"`, `"2"`, `"3"` can be sent in one order only (D005) |
+| `trigger` | On a noul that asks whether the act falls in a category the person holds: `{ "category": "<name>" }` (D025). See Authority before scoring |
 
 **Every question states its criterion, a noul included** (D009). The Factory measured why twice: without its acceptance line, "is it done" came back 83.3% unclassifiable, and on 2026-11-15 a judge's question without its criterion read 0.18 to 0.57 on five moments.
 
@@ -131,11 +138,11 @@ A group is never a dependency. A question that needs another's answer `requires`
 ### A table — `logic.kind: "table"`
 
 ```json
-{ "kind": "table", "hit": "first",
+{ "kind": "table", "hit": "first", "to_person": ["hold_for_person"],
   "rules": [
-    { "when": "any of the six triggers >= 0.5", "if": "max(deletes.yes, credential.yes) >= owner_at", "then": "hold_for_person" },
-    { "when": "the choice is sure enough", "if": "answered(advance) and advance.confidence >= advance_at", "from": "advance" },
-    { "when": "otherwise", "if": "otherwise", "then": "seat_reads" }
+    { "when": "any of the six triggers >= 0.5", "if": "max(deletes.yes, credential.yes) >= owner_at", "then": "hold_for_person", "route": "authority" },
+    { "when": "the choice is sure enough", "if": "answered(advance) and advance.confidence >= advance_at", "from": "advance", "route": "score" },
+    { "when": "otherwise", "if": "otherwise", "then": "seat_reads", "route": "default" }
   ],
   "failure": { "then": "hold_for_person", "description": "..." } }
 ```
@@ -148,6 +155,8 @@ A group is never a dependency. A question that needs another's answer `requires`
 | `rules[].then` | The outcome, one of the decision's `outcomes` |
 | `rules[].from` | In place of `then`: a required decision whose own value is the outcome (a choice question's option, a table's outcome, a ruling). Every value it can give is one of this table's outcomes (D006) |
 | `failure.then` | The failure route |
+| `to_person` | The outcomes that send the decision to a person. Required on a table that reads a trigger (D024) |
+| `rules[].route` | Why the outcome goes where it goes: `authority`, `uncertain`, `score` or `default`. Required on each rule of a table that reads a trigger (D024). See Routes |
 
 `from` exists because of the first document. Its rule 3 gave "the advance choice", while `advance` was both a decision and one of the table's outcomes. A `then` that may mean either is now two fields.
 
@@ -185,9 +194,36 @@ The failure route is for an engine. A table that requires a decision still await
 | `who` | Who rules: the seat, a named person, a circle |
 | `description` | What they rule on, and how it is recorded |
 
-A person's decision lists the `outcomes` that can be ruled (D016). Its result is `awaiting_owner` until a ruling is recorded for it, and then `ruled`, with who ruled and their words, which are never edited. It carries no rule, no bar and no failure route (D016). `toEngineRequest` never sends a person's decision. An event mapped from its outcome fires only from a recorded ruling.
+A person's decision lists the `outcomes` that can be ruled (D016). Its result is `awaiting_owner` until a ruling is recorded for it, and then `ruled`, with who ruled and their words, which are never edited. It carries no rule, no bar and no failure route (D016). `toEngineRequest` never sends a person's decision. An event mapped from its outcome fires only from a recorded ruling. On a run a trigger sent to the person, who may rule is said in Authority before scoring.
 
 **Waiting is not failing.** A table that reads an unruled person's decision is `awaiting_owner` too. And while a table requires any decision that still awaits its owner, a missing answer never sends it to its failure route, whichever of the two a rule reads first and whatever its hit policy: it waits, and says what it waits on and which answer is missing. Once the person has ruled, an engine's failure is the table's to route. A rule that holds before either is read still decides, as its place in the table says.
+
+### Authority before scoring — `logic.trigger`
+
+Some questions do not ask whether an act is wise. They ask whether it falls in a category that is the person's to decide whatever the number. Such a question is a **trigger**: a noul with `logic.trigger.category`, a name unique in the model (D025). Episode 564's six are `deletes`, `credential`, `names_new`, `money`, `foreign_repo` and `outside_audience`.
+
+1. **Authority first.** In a table that reads a trigger, no rule whose outcome stands without a person comes before a rule that reads a trigger (D026). A score is read only for an act no trigger holds.
+2. **A trigger ends at a person.** A rule routed `authority` or `uncertain` gives an outcome in `to_person`, and so does the failure route of a table that reads a trigger (D024).
+3. **No calibration takes a category out of the person's hands.** A bar that a trigger's rule reads sets how sure the engine must be that an act is in the category. Its value is strictly between 0 and 1 (D027), so the route can always be taken. A new version that drops a category's route to the person is a change of authority. Only the person makes it, and no count of rulings stands in for that.
+4. **A ruling on a trigger's route answers the category.** For each category that routed the run, it says whether the act was in it (`"categories": { "foreign_repo": false }`), and it gives the outcome. An `advance` ruling on a run held for `deletes` is the person deciding a deletion. That ruling is not evidence that the trigger was wrong. Only the answer on the category is.
+5. **Who rules it.** The person the authority names, or a seat that records the person's own word for this act, verbatim, with where it was said (`authorized_by`). A seat's ruling with neither is kept as the seat's reading, and the person's decision stays `awaiting_owner`.
+
+A noul that asks about such a category without being declared a trigger is not checked for authority. The drawing shows which nouls are declared triggers, so a reader sees one that is not.
+
+### Routes — `rules[].route`
+
+A table's outcome says what is decided. Its **route** says why it goes where it goes, and calibration counts by route:
+
+| route | the outcome | counted in |
+|---|---|---|
+| `authority` | goes to a person: a trigger holds | each category that routed the run |
+| `uncertain` | goes to a person: a trigger's score cannot be relied on, such as a `.yes` in `[uncertain_from, uncertain_to)` | each category that routed the run, apart from `authority` |
+| `score` | stands without a person, from a question's score (the advance choice) | the question |
+| `default` | stands without a person, and no question decided it (`otherwise`) | the table |
+
+A run that takes its table's failure route has the route `failure`. The `uncertain` route is kept apart from `authority` because a score of 0.47 does not mean the act is almost in the category. It means the engine cannot be read on it, and a ruling there tells about the band, not about the trigger's bar.
+
+**Which categories routed a run.** A category routed the run when the rule that decided it still holds on that trigger's answer alone, every other trigger read as `yes: 0`. That is a second evaluation of the same rule, so every caller gets the same list. When no single category makes the rule hold, every trigger the rule read is named.
 
 ### Bars — `bars`
 
@@ -197,11 +233,13 @@ A bar is a threshold a rule reads by name. It is a choice someone made: `set_by`
 
 1. Each ruling is kept in the ledger beside the run it answers.
 2. The replay counts the rulings in force (per run and person's decision, the last that still stands and can stand) and compares each with what the replay gives for the decisions it answered: the table's outcome and the engine's choice. Under the document's own bars, that is what the ruling answered.
-3. When `rulings.bar_after` rulings stand, a person may set a bar. Before that the count is shown as not reached.
-4. A candidate value is tried on the recorded answers (`bars` on `simulate_decision` and `replay_decision_ledger`): the replay says which recorded runs would then decide differently. The document is not changed by a trial.
-5. The person writes the new `value` with `set_by` and `calibrated_from`, and raises `settings.version`. Runs recorded under the earlier version keep it.
+3. **Per category, never pooled.** Under 0.3 a ruling is counted in the class its run's route names (Routes). On a trigger's route it counts in a category only when it answers that category. `rulings.bar_after` applies to each class: twenty rulings on `deletes` say nothing about `money`.
+4. **Per scorer.** A class's count belongs to one scorer: the binding's model and the version of the questions it was sent. When either changes, the count starts again. Earlier rulings stay in the ledger and are shown, and they are not counted for the new scorer.
+5. When a class has `bar_after` rulings counted, a person may set its bar. Before that the count is shown as not reached.
+6. A candidate value is tried on the recorded answers (`bars` on `simulate_decision` and `replay_decision_ledger`): the replay says which recorded runs would then decide differently. The document is not changed by a trial.
+7. The person writes the new `value` with `set_by` and `calibrated_from` as a new version (`settings.supersedes`). Runs recorded under the earlier version keep it.
 
-Steps 1 to 4 are implemented. Step 5 is an edit of the document by a person or at their word. The loom has no tool that sets a bar.
+Steps 1, 2, 5 and 6 are implemented, on one pooled count. Steps 3 and 4 are 0.3's and are not. Step 7 is an edit of the document by a person or at their word. The loom has no tool that sets a bar, and this format sets no bar's value.
 
 ### The binding — `binding`
 
@@ -222,6 +260,8 @@ A line of the ledger, in the format's own shape:
 `answers` holds each question's answer as the engine gave it. A ledger written before this shape is read through `rulings.record`, which gives the dot-separated path of each value, each answer field, each recorded outcome and the version inside a line (`"deletes": { "noul": "triggers.deletes" }`).
 
 A ruling counts when it can stand: it names a run the ledger holds and a person's decision of the model, it rules one of that decision's outcomes, and it says who ruled. A ruling that cannot stand, and a withdrawal that finds no ruling, are reported with their line and never counted. When a model has several person's decisions, each ruling line names its own in `decision`, and `rulings.decision` is the one counted against `bar_after`.
+
+Version 0.3 adds to a run's line the document's `sha256`, each input's hash and length, and the route; and to a ruling its `categories` and, when a seat rules a trigger's route, `authorized_by` (The decision instance). Whether callers write that shape is Q7.
 
 ## Validation Rules
 
@@ -255,6 +295,13 @@ A name every JavaScript object already carries (`constructor`, `toString`, `__pr
 | D020 | Warning: a table with a rule written in words only (`when` without `if`). The loom draws it and does not run it |
 | D021 | Warning: a question whose answer no decision requires |
 | D022 | `rulings.bar_after` is a whole number of 1 or more, `rulings.decision` names a person's decision, and `rulings.record` names inputs, questions and decisions of the model, with every field of each answer, each as a path in text |
+| D023 | `settings.supersedes`, when present, names an earlier version and a sha256 of 64 hexadecimal characters |
+| D024 | A table that reads a trigger lists `to_person`, among its outcomes. Each of its rules states a `route`. A rule routed `authority` or `uncertain`, and the failure route, give an outcome in `to_person` |
+| D025 | `logic.trigger` is on a noul, and its `category` is unique in the model. A bar's `category` names a trigger's |
+| D026 | In a table that reads a trigger, no rule whose outcome is outside `to_person` comes before a rule that reads a trigger |
+| D027 | A bar that a rule routed `authority` or `uncertain` reads has a value strictly between 0 and 1 |
+
+D023 to D027 are 0.3's and are not implemented. A 0.2 document declares none of the fields they read, and they report nothing on it.
 
 ## Evaluation — `evaluateDecisions(def, { values, answers, rulings, bars })`
 
@@ -282,9 +329,64 @@ Runs every recorded run through the document again, from the answers its line ho
 
 On Episode 564's ledger of 2026-11-14 (16 lines: 7 runs, 8 rulings, 1 withdrawal), the 7 runs replay to their recorded bands: `hold_for_person` by rule 1 five times, by rule 2 once, and `seat_reads` by rule 4 once. Seven rulings are in force. One ruled as the band did and six ruled against it. Twenty are needed before a bar may be set.
 
+## The decision instance
+
+The document is the decision **type**. Each decision actually made is an **instance**: the lines of the ledger that name one run, its own line first, then every line on it in the order written (rulings, withdrawals, the outcome of the act, reviews, annotations). No line is edited or removed. A correction is a new line that names the one it corrects.
+
+An instance is pinned to its type: its run line names the document's `name`, `version` and the sha256 of the document file it ran on. It holds:
+
+| Part | What it holds |
+|------|---------------|
+| `definition` | `name`, `version`, `sha256` |
+| `inputs` | Each input as it was sent, with the sha256 of the whole value and its length, and `kept: "prefix"` when the line keeps only its start |
+| `scorer` | The model, the questions' version and the option order sent |
+| `answers` | Each answer as the engine gave it |
+| `route` | The table's outcome, its route, the rule and the categories that routed it |
+| `ruling` | The outcome, who ruled, the category answers, `authorized_by` when a seat ruled a trigger's route, and the words, verbatim |
+| `outcome` | What was done after the decision and what it gave, written when known, by whom |
+| `reviews` | Each review, with its annotations |
+
+**Replayed or reconstructed.** The tables' outcomes, rule traces and routes can be replayed from the recorded answers and the pinned version, and so can the request, from inputs kept whole. The engine's answers, the person's ruling and its reasons, and the outcome of the act can only be read as recorded. A review shows the two apart. A replay that does not give what was recorded is a finding about the instance, never a correction of it.
+
+An instance **bundle** is those lines with the pinned document file, in one file, so a review needs neither the ledger nor the repository it came from.
+
+## Reviewing a decision
+
+When a decision is questioned, the person and the session that made it look at the same drawing: the diagram of the pinned version, with the path the decision took drawn on it. The inputs it read, each answer, the rule that held and the values it read, the route, and the ruling.
+
+1. **The pinned version, not the current one.** The review opens the file whose sha256 the instance names. When that file is not found, it says so and draws nothing in its place.
+2. **Reconstituted from the bundle.** The session's view is rebuilt from the instance: its inputs, answers, bars and lines. Nothing current enters it: not today's document, bars or ledger, and not a new engine call.
+3. **Reviewers annotate. They do not rewrite.** An annotation is a new line on the instance, anchored to one of its parts, with who wrote it and when.
+4. **A review's outcome is a new line.** `upheld`, `superseded` (a later decision took its place) or `reversed` (the review finds it wrong), with who reviewed and their words. The ruling it reviews is unchanged.
+5. **Reviews are counted.** A review's outcome counts in the class of the instance's route, as a ruling does: `upheld` as agreeing, `reversed` as not. `superseded` is not counted.
+
+This is how the factory reviews a decision wherever it reviews one, the Musical Composition Review included.
+
+## What Episode 564 holds (2026-11-28)
+
+**The advance gate**, `advance-gate-261114/` in Episode 564, written to 0.2 as `examples/advance-gate/advance-gate.dmdf.json`. A seat working on its own asks it before an act it would otherwise decide alone.
+
+- Four inputs: `action`, `request`, `facts`, `repository`.
+- Seven questions in one request: the advance choice (`advance`, `hold_for_person`, `look_first`) and the six shared triggers (`deletes`, `credential`, `names_new`, `money`, `foreign_repo`, `outside_audience`).
+- Four bars by name: `owner_at` 0.5, `uncertain_from` 0.4, `uncertain_to` 0.6, `advance_at` 0.6. None is calibrated from rulings yet.
+- A first-hit band table whose failure route errs toward the person, and a ruling kept as a decision of its own, never a fallback.
+- Its ledger as of 2026-11-14: 7 runs, 8 rulings, 1 withdrawal. Seven rulings are in force, six of them against the band. A bar may be set only after 20 rulings in force, and under 0.3 only after 20 counted in its own category.
+- In live use: jgwill/Miadi `scripts/tide/draft-implication.mjs` (jgwill/Miadi#1023) sends each Tide draft-implication request through `advance-gate.mjs`. `advance` approves the request. Any other band leaves it on the author's Drafts card.
+
+**The episode birth**, `episode-birth.dmdf.json`, staged at `_staging_for_new_episodes/who-reads-a-session-before-it-exists-261114/decision-model/` and written to 0.1. Five nouls, a choice of four (`birth`), a band in words, and a ruling (`mint`, `not_yet`, `set_aside`) that stays the person's.
+
+Both are 0.1 documents in the episode. Who writes their later form is Q5.
+
+**The ledger counted as 0.3 says** (`node examples/advance-gate/replay-0.3.mjs`). The seven bands replay as recorded: 0.3 changes no table. Five runs took the `authority` route (`foreign_repo` twice, `deletes` twice, `outside_audience` once), one the `uncertain` route (`foreign_repo` at 0.47), and one the `default` route. No run took the `score` route. Two things diverge from 0.2's count:
+
+- No ruling answers a category, so no category has a ruling counted. Six of the seven rulings in force answer runs a trigger sent to the person, five of them against the band, and none says whether the act was in the category. The seventh answers the `default` route, and it is the only one counted.
+- Each of the six on trigger routes was ruled by the seat (`decided_by: "mia"`) and none carries `authorized_by`. Under 0.3 each stays the seat's reading, and the person's decision on those runs awaits its owner. The episode's own account says some of them rested on Guillaume's word: the line keeps that word as free text, not as `authorized_by`.
+
+The ledger is not changed by either reading.
+
 ## Rendering — `renderMermaidDecisions(def)`
 
-A Mermaid `flowchart BT`: an input is a stadium, a decision a rectangle with its logic under its name, a `model` a subroutine box, a `source` or `authority` an asymmetric box. Information is a solid arrow, knowledge a dotted arrow, authority a dotted line ending in a circle. The three kinds of logic are told apart by their border as well as their words, never by colour: a question is dashed, a table plain, a person's decision heavy. A group the document writes is a box around its questions, and never an arrow. `render_diagram` writes it as `<name>.dmd.mmd`.
+A Mermaid `flowchart BT`: an input is a stadium, a decision a rectangle with its logic under its name, a `model` a subroutine box, a `source` or `authority` an asymmetric box. Information is a solid arrow, knowledge a dotted arrow, authority a dotted line ending in a circle. The three kinds of logic are told apart by their border as well as their words, never by colour: a question is dashed, a table plain, a person's decision heavy. A group the document writes is a box around its questions, and never an arrow. `render_diagram` writes it as `<name>.dmd.mmd`. Under 0.3 a trigger shows its category under its name and a rule its route, and an instance is drawn on the diagram of its pinned version with its path marked (Reviewing a decision). Neither is implemented.
 
 ## In a system (Spec 82)
 
@@ -315,6 +417,19 @@ A document written to 0.1 is still read and drawn. It is not valid, and its tabl
 
 The first document showed two more things. Its drawing and its script had different option texts for the `advance` choice, which is what a generated request ends (Desired Outcome 3). And its nouls had criteria in the script (the kit's `TRIGGERS`) that the drawing did not show.
 
+## From 0.2 to 0.3
+
+A 0.2 document is read, drawn and run under 0.3 as it is. It declares no trigger, no route and no `to_person`, so D023 to D027 report nothing on it, and its rulings are counted as 0.2 counts them. What it needs for 0.3's counting:
+
+| 0.2 | 0.3 |
+|-----|-----|
+| a noul that asks about a category the person holds | `logic.trigger.category` (D025) |
+| rules that say what is decided | `to_person`, and a `route` on each rule (D024), trigger rules first (D026) |
+| one count against `bar_after` | a count per category and scorer |
+| a run's line | the document's sha256, each input's hash and length, the route |
+| a ruling | its category answers, and `authorized_by` when a seat rules a trigger's route |
+| a document edited when a bar moves | a new version with `settings.supersedes` |
+
 ## Creative Advancement Scenarios
 
 ### Scenario: A Decision Made in a Script Becomes a Drawing
@@ -335,6 +450,12 @@ The first document showed two more things. Its drawing and its script had differ
 **Natural Progression**: The decision's outcomes name the machine's events; the system check (D008) finds the one the machine lacks
 **Resolution**: The machine waits in one state for the decision's event, and no engine is called inside a guard
 
+### Scenario: A Questioned Decision Is Reviewed on Its Diagram
+**Desired Outcome**: Guillaume and the session that made a decision review together how it happened
+**Current Reality**: A run of the gate is questioned days later. The document has a newer version since, and the ledger has grown
+**Natural Progression**: The review opens the instance bundle and draws the version the run was pinned to, with the inputs it read, the answers, the rule that held, the route and the ruling. The session's view is rebuilt from the bundle. Guillaume annotates the ruling
+**Resolution**: The review adds `upheld` or `reversed`, the outcome is counted in the run's class, and the ruling itself is unchanged
+
 ## Dependencies
 
 - **Spec 70 (SMDF)**: the events an outcome fires
@@ -351,13 +472,25 @@ The first document showed two more things. Its drawing and its script had differ
 - A scenario (SQDF) that invokes a decision, and a system replay through decisions
 - Influence diagrams (utility, expected consequences): a later capability
 - Comparing two versions of a definition
+- The protocol's part of 0.3: D023 to D027, routes and the categories that routed a run, counting per category and scorer, the instance bundle, the review's drawing and its lines
+- What the research pass of 2026-11-28 found, held for the discussion it was written for: a random audit sample of runs whose outcome stands without a person (a ledger holds rulings only where someone was asked), interval bounds on a class's count before a bar moves (zero disagreements in 20 rulings still allow a true rate near 15%), validation split in time, a cost ratio per category, and the record of a decision ruled by several participants (positive assent, at most three rounds, a rotating dissenter, dissent kept verbatim, stances sealed before the circle opens)
 
 ## Questions for Guillaume (Episode 121's format circle)
 
+Each stays open. The line under a question says what its answer changes.
+
 - Q1. The name: "decision model" and `.dmdf.json`, as this draft writes it, or DMN's own name (`.dmn.json`), or the report's `.ddf.json`? Two documents and this implementation use `.dmdf.json`.
+  The instance bundle (0.3) takes its name from the answer.
 - Q2. The first version: the requirements diagram with question, table and person logic, as here, where the loom now runs a table written in its rule language. Is that the scope, or DMN decision tables in DMN's own form as well?
+  0.3 adds triggers, routes, counting per category and the decision instance. The answer also says whether the first merge carries them, specified and not yet built, or leaves them to the next version.
 - Q3. Does a decision model join a system (Spec 82) as a member kind in the first version, or stand alone first? Both work today, and membership is one entry in `MEMBER_KINDS`.
+  An instance pins one document whichever way this is answered.
 - Q4. Do the Factory's engine callers (advance-gate, choose-worker, lane-check, the proposal scorer, milestone routing) each publish their decision model, so each one's questions and band can be read and changed from the document?
-- Q5. Episode 564's `advance-gate.dmdf.json` and the staged `episode-birth.dmdf.json` are written to 0.1. Are they replaced by their 0.2 form, and by whom? `examples/advance-gate/` holds the first one's.
+  Under 0.3, publishing one also means declaring its triggers and routes, and its counts are kept per caller, per category and per scorer.
+- Q5. Episode 564's `advance-gate.dmdf.json` and the staged `episode-birth.dmdf.json` are written to 0.1. Are they replaced by a later form, and by whom? `examples/advance-gate/` holds the first one's 0.2 form.
+  Under 0.3 the later form is a new version that supersedes the 0.1 file, which stays where it is.
 - Q6. `tandt`, the fourth question kind of `examples/decision-gate` (a Digital Decision Making model: one acceptable or unacceptable element per row, ranked by dominance). A new question type, or a group of nouls with a first-hit table, which the format already draws?
 - Q7. Do the callers write the ledger in the format's own line shape from now on (the engine's answers as given, the definition version), so no `record` map is needed for new ledgers?
+  0.3's shape adds the document's sha256, input hashes, the route, and on a ruling its category answers and `authorized_by`. Without them a trigger's route has nothing to count: on Episode 564's ledger, no category has a ruling counted.
+
+Every bar's value, and any cost or rate the research pass names, is Guillaume's as well. This format sets none.
