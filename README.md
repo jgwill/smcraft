@@ -1,20 +1,87 @@
-# SMCraft — State Machine Craft
+# Stateloom — the drawing loom of the Miadi Factory
 
-A framework for designing, generating, and running hierarchical state machines.
-Extracted from the Caishen StateForge platform and reimplemented in Python and TypeScript.
+*Repository `jgwill/smcraft` (State Machine Craft). The packages are `@miadi/stateloom-*`.*
 
-One declarative format — SMDF — read by an engine, a code generator, an MCP server,
-a terminal CLI, a socket.io hub and a browser canvas. An agent, a person at a shell
-and a person at a canvas can all edit the same document while it is open.
+An agent and a person draw one system as several linked documents: the data it holds,
+the behaviours that act on that data, the scenarios that walk through the behaviours, and
+the system document that joins them. Each drawing is checked against the others, the state
+machines run, and a RISE specification is written from the drawings and kept level with
+them.
 
-Beside the state machines the loom holds the data they act on (ERDF), the usage
-scenarios that walk through them (SQDF), and a system document (SYSDF) that joins all of
-them as one system — checked against each other, and kept level by the scenarios.
+Every document is read by the same engine, MCP server, terminal CLI, socket.io hub and
+browser canvas, so an agent, a person at a shell and a person at a canvas can all edit
+one document while it is open.
+
+It began as a framework for hierarchical state machines, extracted from the Caishen
+StateForge platform and reimplemented in Python and TypeScript. The state machine is still
+the drawing that runs. Since September 2026 the other drawings have grown beside it.
+
+## The drawings
+
+| Kind | File | Spec | What it draws | Where it stands |
+|---|---|---|---|---|
+| state machine | `.smdf.json` | [70](./rispecs/70-smdf-format.spec.md) | a behaviour: states, events, transitions, guards. An engine runs it, or code is generated from it | released |
+| entity-relationship diagram | `.erdf.json` | [80](./rispecs/80-erdf-format.spec.md) | the data every behaviour acts on, in crow's foot or Chen notation | released |
+| sequence | `.sqdf.json` | [81](./rispecs/81-sqdf-format.spec.md) | a usage scenario: participants, and messages that fire a machine's events and carry entities | released |
+| system | `.sysdf.json` | [82](./rispecs/82-sysdf-system.spec.md) | which drawings belong together and the actors they share. Checks every name that crosses between them, replays each scenario through the machines | released |
+| decision model | `.dmdf.json` | 85 | a decision: its inputs, the questions a decision engine answers, the table that combines them, the person who rules | proposed: a first working version on jgwill/smcraft#33, not merged |
+
+Around the drawings: a **tour** (`<name>.tour.json`) an agent plays on a person's canvas,
+and the **marks** (`<drawing>.marks.json`) a person leaves on any drawing for the agent
+([Spec 83](./rispecs/83-stage-and-marks.spec.md)).
 
 Over all of them sits a **stage**: an agent shows its work on the canvas — a drawing, what to
 light in it, a sentence beside it — one step at a time or as a tour the canvas plays back, and
 the person answers by **marking** elements or an area of any drawing and saying what the agent
 should know.
+
+## Where the loom sits
+
+**In the Miadi Factory.** The Factory keeps agent work inspectable and revisitable: each
+piece stays connected to the question that started it, the session trace, the evidence,
+the criteria it was held to, and a person's judgment of it. The loom is where that work is
+drawn, and where a person and the agent that made it look at the same drawing. A chronicle
+episode keeps its drawings at `<episode>/diagrams/`. Episode 140 draws a wave count as a
+system ([`examples/wave-count/`](./examples/wave-count/)). [`examples/decision-gate/`](./examples/decision-gate/)
+draws a typed decision inside an agent lane, from the Jev study the decision model grew from.
+Episode 564 holds that study and the advance gate the decision model was first written for.
+
+**In RISE.** Since RISE 2.3.0 a new specification is written with its drawings, one or more
+of each kind that applies, listed by one `<topic>.sysdf.json` beside the prose. RISE 3.0,
+being drafted on jgwill/llms-txt#48, makes the prose and its system one model, named from
+both sides and checked. The loom's part of 3.0 is jgwill/smcraft#35 (a system names its
+spec, each member has a role, the binding is checked) and jgwill/smcraft#32 (the decision
+model). The framework text: <https://llms.jgwill.com/llms-rise-framework.txt>, section
+*Toward 3.0*.
+
+**In the Medicine Wheel.** The Factory consumes the `@medicine-wheel/*` suite. Its
+repository mapping (`@medicine-wheel/developer-repository-mapping`, bin `mw-repomap`)
+reads what a repository provides from the repository's own `.miadi/capabilities.jsonl`.
+In format version 4 a capability names the systems that draw it
+(`rise://<owner>/<repo>/<path>.sysdf.json@<commit>`), and `mw-repomap capabilities map
+--design` follows each one to its drawings, read from git at that revision, as nodes and
+relations of the wheel. A drawing made here is reachable from the capability it
+specifies, and the capability from the drawing.
+
+**What this repository provides.** [`.miadi/capabilities.jsonl`](./.miadi/capabilities.jsonl):
+10 packages, 7 commands and 14 skills, each with the specifications that describe it. The
+decision model's skill is listed at stage `specified`: written down, not built. Read it
+with `npx -y @medicine-wheel/developer-repository-mapping capabilities show` in a clone, or
+cite one row by its address, such as `miadi-capability://jgwill/smcraft/package/@miadi/stateloom-mcp`.
+
+**In a Claude Code session.** The plugin `miadi-stateloom` in jgwill/miadi-orchestration-kit
+([`claude/miadi-stateloom/`](https://github.com/jgwill/miadi-orchestration-kit/tree/main/claude/miadi-stateloom))
+gives a session the MCP server and the design skills in one install, with `/system-open`,
+`/system-check`, `/stage-present`, `/stage-listen` and the `tour-editor` agent:
+
+```bash
+claude plugin marketplace add jgwill/miadi-orchestration-kit
+claude plugin install miadi-stateloom@miadi-orchestration-kit
+```
+
+Its skills are copies of [`skills/`](./skills/) here, carried by
+`node scripts/sync-kit-plugin.mjs`. The host skills (setup, docker, service, tailnet) stay in
+`@miadi/stateloom-skills`.
 
 ## Packages
 
@@ -171,6 +238,8 @@ cd py  && pip install -e .           # the Python engine and `smcg`
 
 ## Architecture
 
+The state machine, from definition to running code:
+
 ```
 .smdf.json definition
     ↓
@@ -204,7 +273,7 @@ Full specs in [`rispecs/`](./rispecs/):
 | [70](./rispecs/70-smdf-format.spec.md) | SMDF format — schema, state types, validation V001–V014 |
 | [71](./rispecs/71-runtime-engine.spec.md) | Runtime engine — Context, State, TransitionHelper, observers |
 | [72](./rispecs/72-code-generator.spec.md) | Code generator — SMCG pipeline, Python + TS targets |
-| [73](./rispecs/73-mcp-server.spec.md) | MCP server — 17 + 10 tools, transports, design session protocol, "Path Power" |
+| [73](./rispecs/73-mcp-server.spec.md) | MCP server — the tool surface, transports, design session protocol, "Path Power" |
 | [74](./rispecs/74-web-designer.spec.md) | Web designer — the canvas package, store, document switching, the ERD workspace |
 | [75](./rispecs/75-agent-designer-bridge.spec.md) | Agent ↔ designer bridge — live sync, scaffold pipeline |
 | [76](./rispecs/76-rise-rispec-generator.spec.md) | RISE rispec generator — SMDF as exportation terminus |
@@ -215,6 +284,8 @@ Full specs in [`rispecs/`](./rispecs/):
 | [81](./rispecs/81-sqdf-format.spec.md) | SQDF format — the sequence (usage scenario) sibling, rules S001–S006 |
 | [82](./rispecs/82-sysdf-system.spec.md) | SYSDF — the drawings as one system: checks Y001–Y004 and L005–L008, the scenario replay, reconcile and its `propose` / `auto` mode, the canvas view |
 | [83](./rispecs/83-stage-and-marks.spec.md) | The stage and the marks — an agent shows its work step by step or as a tour (`.tour.json`, T001–T009); a person marks elements or an area of any drawing (`<drawing>.marks.json`) and the agent answers in the thread |
+| [84](./rispecs/84-talking-on-the-canvas.spec.md) | Talking on the canvas — a take recorded about a drawing, and Mia's reply heard while the canvas walks it |
+| 85 | DMDF — the decision model, the fourth kind of drawing beside data, behaviour and usage. Proposed on branch `rispec/85-dmdf-decision-model` (jgwill/smcraft#33), held for Guillaume's answers to its questions |
 
 Specs 60-63 in the upstream `caishen` repo define the C# StateForge contracts this
 reimplements.
