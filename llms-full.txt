@@ -1307,7 +1307,7 @@ Under RISE 2.3.0 a specification in any repository is written with its drawings,
 
 **[84 — Talking on the Canvas](./rispecs/84-talking-on-the-canvas.spec.md)** — a take recorded about a drawing into a Mia episode companion, and the reply played as a tour while its voice plays.
 
-**85 — DMDF, the decision model** (proposed) — on branch `rispec/85-dmdf-decision-model` (jgwill/smcraft#33, issue jgwill/smcraft#32): inputs, questions a decision engine answers, tables, the person who rules, authority before scoring, the decision instance pinned to the version it ran on and reviewed on its drawing. Not merged before Guillaume answers its questions.
+**[85 — DMDF, the decision model](./rispecs/85-dmdf-decision-model.spec.md)** (proposed) — the specification is on `main`; its implementation is on branch `rispec/85-dmdf-decision-model` (jgwill/smcraft#33, issue jgwill/smcraft#32): inputs, questions a decision engine answers, tables, the person who rules, authority before scoring, the decision instance pinned to the version it ran on and reviewed on its drawing. Not merged before Guillaume answers its questions.
 
 ---
 

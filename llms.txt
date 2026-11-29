@@ -274,7 +274,7 @@ Under RISE 2.3.0 a specification in any repository is written with its drawings,
 - [Spec 82 — SYSDF](./rispecs/82-sysdf-system.spec.md): the drawings as one system, checks Y001–Y004 and L005–L009, the replay, reconcile in propose or auto mode
 - [Spec 83 — The Stage and the Marks](./rispecs/83-stage-and-marks.spec.md): tours and steps an agent plays on the canvas, marks a person leaves on any drawing, the wire, the tools
 - [Spec 84 — Talking on the Canvas](./rispecs/84-talking-on-the-canvas.spec.md): a take recorded about a drawing, the episode companion's reply played as a tour
-- Spec 85 — DMDF, the decision model (proposed): on branch `rispec/85-dmdf-decision-model`, jgwill/smcraft#33, held for Guillaume's answers
+- [Spec 85 — DMDF, the decision model](./rispecs/85-dmdf-decision-model.spec.md) (proposed): the specification is on `main`, its implementation on branch `rispec/85-dmdf-decision-model` (jgwill/smcraft#33), held for Guillaume's answers
 
 ## Lineage / KINSHIP
 

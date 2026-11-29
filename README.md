@@ -24,7 +24,7 @@ the drawing that runs. Since September 2026 the other drawings have grown beside
 | entity-relationship diagram | `.erdf.json` | [80](./rispecs/80-erdf-format.spec.md) | the data every behaviour acts on, in crow's foot or Chen notation | released |
 | sequence | `.sqdf.json` | [81](./rispecs/81-sqdf-format.spec.md) | a usage scenario: participants, and messages that fire a machine's events and carry entities | released |
 | system | `.sysdf.json` | [82](./rispecs/82-sysdf-system.spec.md) | which drawings belong together and the actors they share. Checks every name that crosses between them, replays each scenario through the machines | released |
-| decision model | `.dmdf.json` | 85 | a decision: its inputs, the questions a decision engine answers, the table that combines them, the person who rules | proposed: a first working version on jgwill/smcraft#33, not merged |
+| decision model | `.dmdf.json` | [85](./rispecs/85-dmdf-decision-model.spec.md) | a decision: its inputs, the questions a decision engine answers, the table that combines them, the person who rules | proposed: a first working version on jgwill/smcraft#33, not merged |
 
 Around the drawings: a **tour** (`<name>.tour.json`) an agent plays on a person's canvas,
 and the **marks** (`<drawing>.marks.json`) a person leaves on any drawing for the agent
@@ -285,7 +285,7 @@ Full specs in [`rispecs/`](./rispecs/):
 | [82](./rispecs/82-sysdf-system.spec.md) | SYSDF — the drawings as one system: checks Y001–Y004 and L005–L008, the scenario replay, reconcile and its `propose` / `auto` mode, the canvas view |
 | [83](./rispecs/83-stage-and-marks.spec.md) | The stage and the marks — an agent shows its work step by step or as a tour (`.tour.json`, T001–T009); a person marks elements or an area of any drawing (`<drawing>.marks.json`) and the agent answers in the thread |
 | [84](./rispecs/84-talking-on-the-canvas.spec.md) | Talking on the canvas — a take recorded about a drawing, and Mia's reply heard while the canvas walks it |
-| 85 | DMDF — the decision model, the fourth kind of drawing beside data, behaviour and usage. Proposed on branch `rispec/85-dmdf-decision-model` (jgwill/smcraft#33), held for Guillaume's answers to its questions |
+| [85](./rispecs/85-dmdf-decision-model.spec.md) | DMDF — the decision model, the fourth kind of drawing beside data, behaviour and usage. Proposed: the specification is here, its implementation is on branch `rispec/85-dmdf-decision-model` (jgwill/smcraft#33), held for Guillaume's answers to its questions |
 
 Specs 60-63 in the upstream `caishen` repo define the C# StateForge contracts this
 reimplements.
