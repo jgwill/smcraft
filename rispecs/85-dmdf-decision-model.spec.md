@@ -5,6 +5,7 @@
 
 **Spec ID**: 85
 **Version**: 0.3
+**Where this file is read**: on `main` too, from 2026-11-28, so the specification is indexed and cited with specs 70 to 84 while it is proposed. The implementation, the first documents and the `stateloom-decision` skill it names are on branch `rispec/85-dmdf-decision-model` (jgwill/smcraft#33) and reach `main` only when that pull request merges.
 **Status**: proposed, with a first working version of what 0.2 specified. Its name, its extension, the questions at the end and every bar's value belong to Guillaume (Episode 121's format circle, Episode 564). It is not merged before he answers them.
 **Implementation**: `bridge-protocol/src/decision/` (types, the rule language, validation, typed answers, the evaluator, the engine request, the ledger replay), `bridge-protocol/src/render/mermaidDecisions.ts`, `bridge-protocol/src/system/` (membership and D008), `mcp/src/decision.ts` (the tools). The canvas does not draw a decision model yet. What 0.3 adds (triggers and routes, counting per category, the decision instance and its review) is specified and not implemented. `examples/advance-gate/replay-0.3.mjs` replays Episode 564's ledger through the protocol's evaluator and counts it as 0.3 says, so the difference is measured before anything is built.
 **First documents**: `examples/advance-gate/advance-gate.dmdf.json`, which is Episode 564's advance gate written to this version, with its ledger of 2026-11-14. The first drawing, written by hand to version 0.1, is kept beside it as `advance-gate.draft-0.1.dmdf.json`.
