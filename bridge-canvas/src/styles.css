@@ -418,7 +418,7 @@
 /* Selection is the last word on the outline, as on the other boards. */
 .slc-dmd-decision.slc-node--selected { stroke: var(--slc-accent); }
 
-.slc-dmd-bar { fill: var(--slc-surface); stroke: var(--slc-chip-stroke); stroke-width: 1; }
+.slc-dmd-bar { fill: var(--slc-surface); stroke: var(--slc-node-stroke); stroke-width: 1; }
 .slc-dmd-bar.slc-node--selected { stroke: var(--slc-accent); stroke-width: 2.5; }
 
 .slc-dmd-side { fill: none; stroke: var(--slc-node-stroke); stroke-width: 1.2; pointer-events: none; }
@@ -433,7 +433,7 @@
 
 .slc-dmd-text { fill: var(--slc-label); font-size: 12px; pointer-events: none; user-select: none; }
 .slc-dmd-line { fill: var(--slc-faint); font-size: 11px; font-style: italic; pointer-events: none; user-select: none; }
-.slc-dmd-bar-text { fill: var(--slc-faint); font-size: 11px; pointer-events: none; user-select: none; }
+.slc-dmd-bar-text { fill: var(--slc-muted); font-size: 11px; pointer-events: none; user-select: none; }
 .slc-dmd-bar-text--tried { fill: var(--slc-draw-source); font-weight: 600; }
 
 .slc-dmd-note { font-size: 11px; font-weight: 600; pointer-events: none; user-select: none; }
@@ -468,7 +468,7 @@
 
 .slc-dmd-edge { fill: none; stroke: var(--slc-edge); stroke-width: 1.3; pointer-events: none; }
 .slc-dmd-edge--knowledge, .slc-dmd-edge--authority { stroke-width: 1.2; stroke-dasharray: 2 4; }
-.slc-dmd-edge--bar { stroke: var(--slc-chip-stroke); stroke-width: 1; stroke-dasharray: 1 4; }
+.slc-dmd-edge--bar { stroke: var(--slc-faint); stroke-width: 1; stroke-dasharray: 1 4; }
 .slc-dmd-edge--on { stroke: var(--slc-active); stroke-width: 2; }
 .slc-dmd-head { fill: var(--slc-edge); }
 .slc-dmd-head--on { fill: var(--slc-active); }

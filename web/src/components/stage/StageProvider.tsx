@@ -267,7 +267,7 @@ export default function StageProvider({ children }: { children: ReactNode }) {
   const held = useMemo(() => {
     if (!heldDoc || !shownStep) return null;
     const title = heldTitle?.doc === heldDoc ? heldTitle.title : null;
-    const drawing = title ?? (heldDoc.split("/").pop() ?? heldDoc).replace(/\.(smdf|erdf|sqdf|sysdf)\.json$/i, "").replace(/\.json$/i, "");
+    const drawing = title ?? (heldDoc.split("/").pop() ?? heldDoc).replace(/\.(smdf|erdf|sqdf|sysdf|dmdf)\.json$/i, "").replace(/\.json$/i, "");
     const inTour = stage.shown?.index !== null && stage.shown?.index !== undefined;
     return {
       drawing,
