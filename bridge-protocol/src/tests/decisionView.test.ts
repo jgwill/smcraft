@@ -24,6 +24,10 @@ import { decisionRunMarks } from "../decision/runMarks.js";
 import { evaluateDecisions } from "../decision/evaluate.js";
 import { replayLedger } from "../decision/ledger.js";
 import { renderSvgDecisions } from "../render/svgDecisions.js";
+import { decisionElementBoxes, decisionFocusNames, elementAt } from "../stage/boxes.js";
+import { parseFocus } from "../system/check.js";
+import { validateStep } from "../stage/tour.js";
+import { markInputProblem } from "../stage/marks.js";
 
 const file = (name: string): string =>
   readFileSync(fileURLToPath(new URL(`../../../examples/advance-gate/${name}`, import.meta.url)), "utf8");
@@ -290,4 +294,52 @@ test("run marks: a person who has not ruled is marked as waiting, a missing answ
   assert.deepEqual(tried.nodes["bar:owner_at"], { state: "idle", note: "owner_at = 0.9 (tried)" });
   assert.equal(tried.nodes["bar:advance_at"], undefined);
   assert.deepEqual(decisionRunMarks(def, null), { nodes: {}, rows: {}, edges: {} });
+});
+
+test("focus names: every element of a decision model has one, and the stage's grammar reads each", () => {
+  const def = gate();
+  const names = decisionFocusNames(def);
+  assert.equal(new Set(names).size, names.length, "no name is given twice");
+  for (const want of ["group:gate", "input:action", "decision:band", "decision:ruling", "knowledge:PersonsWord", "bar:owner_at", "rule:band.1", "rule:band.4", "rule:band.failure"]) {
+    assert.ok(names.includes(want), `${want} is missing`);
+  }
+  assert.equal(names.filter((n) => n.startsWith("rule:")).length, 5);
+  for (const name of names) {
+    const parsed = parseFocus(name);
+    assert.ok(parsed, `${name} is not <kind>:<name>`);
+    assert.equal(`${parsed!.kind}:${parsed!.name}`, name);
+  }
+  assert.equal(parseFocus("verdict:band"), null);
+});
+
+test("focus names: the boxes a stage lights are the boxes the drawing draws", () => {
+  const def = gate();
+  const at = decisionPositions(def);
+  const boxes = decisionElementBoxes(def, at);
+  const byFocus = new Map(boxes.map((b) => [b.focus, b.box]));
+  assert.deepEqual(byFocus.get("decision:band"), at["decision:band"]);
+  assert.deepEqual(byFocus.get("group:gate"), decisionGroupBoxes(def, at)[0].box);
+  // A rule's box is its row, inside its table.
+  const band = at["decision:band"];
+  const row = byFocus.get("rule:band.2")!;
+  assert.ok(row.y > band.y && row.y + row.height <= band.y + band.height && row.x === band.x && row.width === band.width);
+  assert.ok(byFocus.get("rule:band.1")!.y < row.y && row.y < byFocus.get("rule:band.failure")!.y);
+});
+
+test("focus names: a step of a walk, a spotlight and a mark may name a decision model's elements", () => {
+  const names = decisionFocusNames(gate());
+  for (const name of names) {
+    assert.deepEqual(validateStep({ focus: name, spotlight: [name], say: "This one." }), [], name);
+  }
+  assert.equal(validateStep({ focus: "verdict:band", say: "?" }).some((e) => e.ruleId === "T004"), true);
+  assert.equal(markInputProblem({ kind: "question", author: { id: "mia", name: "Mia", role: "agent" }, text: "Why 0.5?", elements: ["bar:owner_at", "rule:band.1"] }), null);
+  // A tap on the drawing finds the innermost element: a rule's row before its table, a question before its group.
+  const at = decisionPositions(gate());
+  const boxes = decisionElementBoxes(gate(), at);
+  const band = at["decision:band"];
+  const row = boxes.find((b) => b.focus === "rule:band.3")!.box;
+  assert.equal(elementAt(boxes, row.x + row.width / 2, row.y + row.height / 2), "rule:band.3");
+  assert.equal(elementAt(boxes, band.x + 20, band.y + 10), "decision:band");
+  const q = at["decision:deletes"];
+  assert.equal(elementAt(boxes, q.x + q.width / 2, q.y + q.height / 2), "decision:deletes");
 });

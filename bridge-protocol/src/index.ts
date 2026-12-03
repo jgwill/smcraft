@@ -273,6 +273,8 @@ export {
   machineElementBoxes,
   erdElementBoxes,
   sequenceElementBoxes,
+  decisionElementBoxes,
+  decisionFocusNames,
 } from "./stage/boxes.js";
 export type { ElementBox } from "./stage/boxes.js";
 export { formatMarks, formatContext, formatReview } from "./stage/review.js";

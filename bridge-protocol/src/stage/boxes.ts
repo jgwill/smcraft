@@ -19,6 +19,8 @@ import { ERD_BOX } from "../erd/layout.js";
 import type { SequenceDefinition } from "../sequence/definition.js";
 import { allMessages } from "../sequence/definition.js";
 import type { SequenceLayout } from "../sequence/layout.js";
+import type { DecisionModelDefinition } from "../decision/definition.js";
+import { decisionScene } from "../decision/scene.js";
 
 /** One element and where it is. Several boxes may share a focus (an event fired on two arrows). */
 export interface ElementBox {
@@ -169,4 +171,31 @@ export function sequenceElementBoxes(def: SequenceDefinition, layout: SequenceLa
     if (event) out.push({ focus: `event:${event}`, box });
   }
   return out;
+}
+
+// ─── The decision model ──────────────────────────────────────────────
+
+/**
+ * Each input, decision, knowledge entry and bar (its box), each group the
+ * document writes (its frame), and each rule of a table (`rule:<decision>.<n>`,
+ * its row; `rule:<decision>.failure`, the failure route's row). A group comes
+ * before its questions, so a tap inside a question hits the question.
+ */
+export function decisionElementBoxes(def: DecisionModelDefinition, positions: Readonly<Record<string, LayoutBox>>): ElementBox[] {
+  const scene = decisionScene(def, positions);
+  const out: ElementBox[] = [];
+  for (const g of scene.groups) out.push({ focus: g.focus, box: g.box });
+  for (const n of scene.nodes) {
+    out.push({ focus: n.key, box: n.box });
+    for (const row of n.rows) out.push({ focus: row.focus, box: row.box });
+  }
+  return out;
+}
+
+/**
+ * Every focus name a decision model has, in the order it is drawn: what a tour,
+ * a step of a walk, a spotlight or a mark may name.
+ */
+export function decisionFocusNames(def: DecisionModelDefinition): string[] {
+  return decisionElementBoxes(def, decisionScene(def).nodes.reduce<Record<string, LayoutBox>>((at, n) => ((at[n.key] = n.box), at), {})).map((b) => b.focus);
 }

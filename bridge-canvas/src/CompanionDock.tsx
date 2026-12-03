@@ -121,7 +121,7 @@ const when = (iso: string) => {
 };
 const fileOf = (p: string | null | undefined) => (p ? p.split("/").pop() ?? p : "");
 /** A drawing named for a person: its file name without the format's extensions. */
-const drawingOf = (p: string | null | undefined) => fileOf(p).replace(/\.(smdf|erdf|sqdf|sysdf)\.json$/i, "").replace(/\.json$/i, "");
+const drawingOf = (p: string | null | undefined) => fileOf(p).replace(/\.(smdf|erdf|sqdf|sysdf|dmdf)\.json$/i, "").replace(/\.json$/i, "");
 /** What a step lights, said briefly: the element's own name, or how many. */
 function litOf(step: DockStep): string {
   const names = step.spotlight?.length ? step.spotlight : step.focus ? [step.focus] : [];

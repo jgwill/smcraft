@@ -2,7 +2,7 @@
  * The elements a mark points at, named as the person sees them on the board (Spec 83).
  *
  * A mark keeps its elements as focus keys — `state:Witnessing`, `attribute:Screenwalk.state`,
- * `message:8` — which is what agents read. A person reads the board: a state's name, an
+ * `message:8`, `rule:band.2` — which is what agents read. A person reads the board: a state's name, an
  * entity's name, a message's number and words. The host may pass `labels` (focus key →
  * words), which win; a sequence host gives each message its words that way.
  *
@@ -21,6 +21,13 @@ export function elementName(focus: string, labels?: ElementLabels): string {
   const kind = focus.slice(0, at);
   const name = focus.slice(at + 1);
   if (kind === "message") return `message ${name}`;
+  if (kind === "rule") {
+    // `rule:band.2` is rule 2 of band; `rule:band.failure` is band's failure route.
+    const dot = name.lastIndexOf(".");
+    if (dot <= 0) return name;
+    const which = name.slice(dot + 1);
+    return which === "failure" ? `the failure route of ${name.slice(0, dot)}` : `rule ${which} of ${name.slice(0, dot)}`;
+  }
   if (kind === "attribute") {
     const dot = name.indexOf(".");
     return dot > 0 ? `${name.slice(dot + 1)} in ${name.slice(0, dot)}` : name;
@@ -59,7 +66,7 @@ export function markPlace(mark: { elements?: readonly string[]; region?: Box | n
 export function drawingName(path: string | null | undefined, title?: string | null): string {
   if (title) return title;
   const file = path ? path.split("/").pop() ?? path : "";
-  return file.replace(/\.(smdf|erdf|sqdf|sysdf)\.json$/i, "").replace(/\.json$/i, "") || "the drawing";
+  return file.replace(/\.(smdf|erdf|sqdf|sysdf|dmdf)\.json$/i, "").replace(/\.json$/i, "") || "the drawing";
 }
 
 /** A mark as the conversation lists it: who wrote it, what it points at, and where it stands. */

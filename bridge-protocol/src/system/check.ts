@@ -323,7 +323,22 @@ export function checkSystem(system: SystemDefinition | null, members: readonly L
 
 // ── The crossings as data ───────────────────────────────────────────────────
 
-export type ElementKind = "entity" | "attribute" | "machine" | "object" | "event" | "state" | "participant" | "message";
+export type ElementKind =
+  | "entity"
+  | "attribute"
+  | "machine"
+  | "object"
+  | "event"
+  | "state"
+  | "participant"
+  | "message"
+  // A decision model's elements (Spec 85): `rule:<decision>.<n>` names a table's rule from 1, `rule:<decision>.failure` its failure route.
+  | "input"
+  | "decision"
+  | "knowledge"
+  | "bar"
+  | "group"
+  | "rule";
 
 /** One element of one member: `focus` on a canvas is `<kind>:<name>`. */
 export interface ElementRef {
@@ -350,7 +365,22 @@ export function parseFocus(focus: string): { kind: ElementKind; name: string } |
   const i = focus.indexOf(":");
   if (i <= 0) return null;
   const kind = focus.slice(0, i) as ElementKind;
-  const known: ElementKind[] = ["entity", "attribute", "machine", "object", "event", "state", "participant", "message"];
+  const known: ElementKind[] = [
+    "entity",
+    "attribute",
+    "machine",
+    "object",
+    "event",
+    "state",
+    "participant",
+    "message",
+    "input",
+    "decision",
+    "knowledge",
+    "bar",
+    "group",
+    "rule",
+  ];
   return known.includes(kind) ? { kind, name: focus.slice(i + 1) } : null;
 }
 
