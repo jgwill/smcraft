@@ -171,6 +171,9 @@ export {
   DECISION_LAYOUT_DEFAULTS,
   barText,
   barsRead,
+  DMD_ROLE_WORDS,
+  DMD_LEGEND,
+  decisionRoleWord,
   barNodeSize,
   decisionAutoLayout,
   decisionEdges,
@@ -190,6 +193,7 @@ export type {
   DmdElementKind,
   DmdGroupBox,
   DmdNodeText,
+  DmdRole,
   DmdRowText,
 } from "./decision/layout.js";
 export { decisionPositions, decisionScene, routeDecisionEdges } from "./decision/scene.js";

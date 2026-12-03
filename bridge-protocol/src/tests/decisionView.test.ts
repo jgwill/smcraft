@@ -15,7 +15,11 @@ import {
   decisionAutoLayout,
   decisionEdges,
   decisionGroupBoxes,
+  decisionNodeSize,
+  decisionRoleWord,
   decisionText,
+  DMD_BOX,
+  DMD_LEGEND,
   dmdKey,
   dmdRuleKey,
 } from "../decision/layout.js";
@@ -239,7 +243,7 @@ test("still image: one element per focus name, the three kinds of logic told by 
   assert.match(rectOf("decision:band"), /stroke-width="1.4"/);
   assert.match(rectOf("decision:ruling"), /stroke-width="3"/, "a person's decision is heavy");
   assert.ok(svg.includes("AdvanceGate"));
-  assert.ok(svg.includes("gate: one request"));
+  assert.ok(svg.includes("gate: one request to the engine"));
   assert.notEqual(renderSvgDecisions(def, { theme: "light" }), svg);
   assert.ok(!renderSvgDecisions(def, { title: false }).includes(">AdvanceGate<"));
 });
@@ -342,4 +346,36 @@ test("focus names: a step of a walk, a spotlight and a mark may name a decision 
   assert.equal(elementAt(boxes, band.x + 20, band.y + 10), "decision:band");
   const q = at["decision:deletes"];
   assert.equal(elementAt(boxes, q.x + q.width / 2, q.y + q.height / 2), "decision:deletes");
+});
+
+test("roles: judgment, policy and a person's ruling are named on each box and in the legend", () => {
+  const def = gate();
+  assert.equal(decisionRoleWord("question"), "judgment");
+  assert.equal(decisionRoleWord("table"), "policy");
+  assert.equal(decisionRoleWord("person"), "a person rules");
+  assert.equal(decisionRoleWord("constructor"), "");
+  assert.equal(decisionRoleWord(undefined), "");
+  assert.deepEqual(DMD_LEGEND.map((l) => l.role), ["question", "table", "person"]);
+
+  const svg = renderSvgDecisions(def);
+  const groupOf = (key: string): string => svg.split(`<g data-focus="${key}">`)[1].split("</g>")[0];
+  assert.match(groupOf("decision:deletes"), />judgment<\/text>/);
+  assert.match(groupOf("decision:band"), />policy<\/text>/);
+  assert.match(groupOf("decision:ruling"), />a person rules<\/text>/);
+  assert.doesNotMatch(groupOf("input:action"), />(judgment|policy|a person rules)<\/text>/);
+  for (const entry of DMD_LEGEND) assert.ok(svg.includes(`${entry.border}: ${entry.text.replace(/&/g, "&amp;")}`), entry.role);
+
+  // The header has room for the name and the word, whatever the name's length.
+  for (const d of def.decisions) {
+    const role = decisionRoleWord(d.logic?.kind);
+    const needs = d.name.length * DMD_BOX.nameCharWidth + DMD_BOX.roleGap + role.length * DMD_BOX.roleCharWidth + DMD_BOX.padX * 2;
+    assert.ok(decisionNodeSize(d).width >= Math.min(needs, DMD_BOX.maxWidth), `${d.name} has no room for '${role}'`);
+  }
+
+  // A run's note takes the word's place: the header then says what the decision gave.
+  const run = replayLedger(def, ledger()).runs[0].run!;
+  const ran = renderSvgDecisions(def, { marks: decisionRunMarks(def, run) });
+  const ranBand = ran.split('<g data-focus="decision:band">')[1].split("</g>")[0];
+  assert.doesNotMatch(ranBand, />policy<\/text>/);
+  assert.ok(ran.includes("dashed: judgment"), "the legend still names the roles");
 });

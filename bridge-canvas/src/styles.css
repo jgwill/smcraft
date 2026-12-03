@@ -436,6 +436,9 @@
 .slc-dmd-bar-text { fill: var(--slc-muted); font-size: 11px; pointer-events: none; user-select: none; }
 .slc-dmd-bar-text--tried { fill: var(--slc-draw-source); font-weight: 600; }
 
+/* The role a box plays, at the right of its header: judgment, policy, a person rules. */
+.slc-dmd-role { fill: var(--slc-faint); font-size: 10px; letter-spacing: 0.02em; pointer-events: none; user-select: none; }
+
 .slc-dmd-note { font-size: 11px; font-weight: 600; pointer-events: none; user-select: none; }
 .slc-dmd-note--given { fill: var(--slc-active); }
 .slc-dmd-note--waits, .slc-dmd-note--failed { fill: var(--slc-exit); }
@@ -473,6 +476,30 @@
 .slc-dmd-head { fill: var(--slc-edge); }
 .slc-dmd-head--on { fill: var(--slc-active); }
 .slc-dmd-dot { fill: var(--slc-surface); stroke: var(--slc-edge); stroke-width: 1.4; }
+
+/* The legend sits over a corner of the host's board, beside the canvas and not
+   inside its pane, so the variables it reads are declared again here. */
+.slc-dmd-legend {
+  --slc-node-fill: #0f172a;
+  --slc-node-stroke: #475569;
+  --slc-muted: #94a3b8;
+  --slc-panel-bg: rgb(17 24 39 / 0.9);
+  --slc-panel-border: #374151;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 9px;
+  border: 1px solid var(--slc-panel-border);
+  border-radius: 8px;
+  background: var(--slc-panel-bg);
+  color: var(--slc-muted);
+  font-size: 11px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.slc-dmd-legend-row { display: flex; align-items: center; gap: 7px; }
+.slc-dmd-legend-row svg { flex: none; }
+.slc-dmd-legend-box { fill: var(--slc-node-fill); stroke: var(--slc-node-stroke); }
 
 /* ─── Entity-relationship canvas (Spec 80) ────────────────────────────────── */
 /* Drawn with the same variables as the state board, so one theme skins both. */

@@ -18,7 +18,7 @@
  * that is the selection, the `focus=` of the URL, and what the stage lights.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { DecisionCanvas, elementName, fitLegibly } from "@miadi/stateloom-canvas";
+import { DecisionCanvas, DecisionLegend, elementName, fitLegibly } from "@miadi/stateloom-canvas";
 import { createBridgeSession, type BridgeSession } from "@miadi/stateloom-react";
 import {
   IDENTITY_VIEWPORT,
@@ -401,6 +401,9 @@ export default function DecisionWorkspace() {
             </span>
           </div>
 
+          {/* How to read it: the three roles, told by their border. On a phone each box's own word says it. */}
+          {def && <DecisionLegend className="absolute bottom-3 left-3 hidden md:flex" />}
+
           {/* View controls live on the board they act on. */}
           <div className="absolute bottom-3 right-3 flex flex-col overflow-hidden rounded-lg border border-gray-700 bg-gray-900/90 shadow-lg backdrop-blur">
             <button
@@ -545,11 +548,17 @@ export default function DecisionWorkspace() {
 /** Every element by kind, each a button that selects it. */
 function ElementLists({ model, selection, onPick }: { model: DecisionModelDefinition; selection: string | null; onPick: (focus: string) => void }) {
   const groups = requestGroups(model).filter((g) => g.declared);
+  const ofKind = (kind: string): string[] => model.decisions.filter((d) => d.logic?.kind === kind).map((d) => text(d.name)).filter(Boolean);
+  const unset = model.decisions.filter((d) => !["question", "table", "person"].includes(text(d.logic?.kind))).map((d) => text(d.name)).filter(Boolean);
+  // The three roles apart, as on the drawing: what the engine judges, what code decides by rule, where a person rules.
   const lists: [string, string, string[]][] = [
-    ["Decisions", "decision", model.decisions.map((d) => text(d.name)).filter(Boolean)],
+    ["Judgment · questions the engine answers", "decision", ofKind("question")],
+    ["Policy · tables", "decision", ofKind("table")],
+    ["Policy · bars", "bar", (model.bars ?? []).map((b) => text(b.name)).filter(Boolean)],
+    ["A person rules", "decision", ofKind("person")],
+    ["Decisions with no logic yet", "decision", unset],
     ["Inputs", "input", (model.inputs ?? []).map((i) => text(i.name)).filter(Boolean)],
-    ["Groups", "group", groups.map((g) => g.name)],
-    ["Bars", "bar", (model.bars ?? []).map((b) => text(b.name)).filter(Boolean)],
+    ["Groups · one request each", "group", groups.map((g) => g.name)],
     ["Knowledge", "knowledge", (model.knowledge ?? []).map((k) => text(k.name)).filter(Boolean)],
   ];
   return (
@@ -557,7 +566,7 @@ function ElementLists({ model, selection, onPick }: { model: DecisionModelDefini
       {lists
         .filter(([, , list]) => list.length)
         .map(([label, kind, list], n) => (
-          <div key={kind}>
+          <div key={label}>
             <div className={heading} style={n === 0 ? { marginTop: 0 } : undefined}>
               {label}
             </div>
@@ -644,7 +653,7 @@ function ElementDetails({ model, focus, onPick }: { model: DecisionModelDefiniti
     const tables = [...safely(() => barsRead(model), new Map<string, string[]>())].filter(([, list]) => list.includes(name)).map(([table]) => table);
     return (
       <>
-        <Line label="bar">{typeof bar.value === "number" ? String(bar.value) : "no value"}</Line>
+        <Line label="policy · bar">{typeof bar.value === "number" ? String(bar.value) : "no value"}</Line>
         {typeof bar.calibrated_from === "number" && <Line label="calibrated from">{bar.calibrated_from} ruling(s)</Line>}
         {text(bar.description) && <Para>{text(bar.description)}</Para>}
         {tables.length > 0 && (
@@ -725,7 +734,7 @@ function DecisionDetails({
     <>
       {logic?.kind === "question" && (
         <>
-          <Line label="question">{text(logic.type)}, a judgment the engine makes</Line>
+          <Line label="judgment">a {text(logic.type) || "question"} question the engine answers</Line>
           {text(logic.instructions) && <Para>{text(logic.instructions)}</Para>}
           {logic.type === "noul" && logic.criteria && (
             <>
@@ -752,7 +761,7 @@ function DecisionDetails({
       )}
       {logic?.kind === "table" && (
         <>
-          <Line label="table">{text(logic.hit) || "no hit policy"}: code decides, from what it requires</Line>
+          <Line label="policy">a table, hit policy {text(logic.hit) || "not stated"}: code decides by rule, from what it requires</Line>
           {(logic.rules ?? []).map((r, i) => (
             <button
               key={i}
@@ -778,7 +787,7 @@ function DecisionDetails({
       )}
       {logic?.kind === "person" && (
         <>
-          <Line label="person">{text(logic.who) || "nobody named"}</Line>
+          <Line label="a person rules">{text(logic.who) || "nobody named"}</Line>
           {text(logic.description) && <Para>{text(logic.description)}</Para>}
         </>
       )}

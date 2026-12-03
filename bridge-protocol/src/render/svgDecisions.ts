@@ -26,7 +26,7 @@
 import type { LayoutBox } from "../autoLayout.js";
 import { textWidth } from "../edgeLabels.js";
 import { safeModel, type DecisionModelDefinition } from "../decision/definition.js";
-import { DMD_BOX } from "../decision/layout.js";
+import { DMD_BOX, DMD_LEGEND, decisionRoleWord } from "../decision/layout.js";
 import { decisionScene, type DmdScene, type DmdSceneNode } from "../decision/scene.js";
 import type { DmdRunMarks } from "../decision/runMarks.js";
 
@@ -143,8 +143,11 @@ function drawNode(node: DmdSceneNode, p: Palette, marks: DmdRunMarks | undefined
     out.push(
       `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="6" fill="${p.node}" stroke="${stroke}" stroke-width="${border.width}"${border.dash ? ` stroke-dasharray="${border.dash}"` : ""}/>`,
     );
-    const noteWidth = mark?.note ? Math.min(w * 0.6, textWidth(mark.note, 11) + 6) : 0;
+    // The right of the header says what a run gave, when one is drawn. Otherwise it says the box's role.
+    const role = mark?.note ? "" : decisionRoleWord(node.logic);
+    const noteWidth = mark?.note ? Math.min(w * 0.6, textWidth(mark.note, 11) + 6) : role ? role.length * DMD_BOX.roleCharWidth + DMD_BOX.roleGap : 0;
     out.push(`<text x="${n(x + DMD_BOX.padX)}" y="${n(y + 19)}" font-size="13" font-weight="600" fill="${p.label}">${esc(fitText(node.title, w - DMD_BOX.padX * 2 - noteWidth, 13))}</text>`);
+    if (role) out.push(`<text x="${n(x + w - DMD_BOX.padX)}" y="${n(y + 18)}" text-anchor="end" font-size="10" fill="${p.dim}">${esc(role)}</text>`);
     if (mark?.note) {
       const color = mark.state === "given" ? p.held : mark.state === "idle" ? p.dim : p.waits;
       out.push(`<text x="${n(x + w - DMD_BOX.padX)}" y="${n(y + 19)}" text-anchor="end" font-size="11" font-weight="600" fill="${color}">${esc(fitText(mark.note, w * 0.6, 11))}</text>`);
@@ -178,7 +181,7 @@ function drawScene(scene: DmdScene, p: Palette, marks: DmdRunMarks | undefined, 
     const b = g.box;
     out.push(`<g data-focus="${esc(g.focus)}">`);
     out.push(`<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.width)}" height="${n(b.height)}" rx="10" fill="${p.group}" stroke="${p.rule}" stroke-width="1" stroke-dasharray="2 4"/>`);
-    out.push(`<text x="${n(b.x + 12)}" y="${n(b.y + 16)}" font-size="11" fill="${p.dim}">${esc(fitText(`${g.name}: one request`, b.width - 24, 11))}</text>`);
+    out.push(`<text x="${n(b.x + 12)}" y="${n(b.y + 16)}" font-size="11" fill="${p.dim}">${esc(fitText(`${g.name}: one request to the engine`, b.width - 24, 11))}</text>`);
     out.push("</g>");
   }
   for (const e of scene.edges) {
@@ -197,7 +200,7 @@ function drawScene(scene: DmdScene, p: Palette, marks: DmdRunMarks | undefined, 
   for (const node of scene.nodes) drawNode(node, p, marks, out);
 }
 
-const LEGEND = "dashed: a question, a judgment · plain: a table, code decides · heavy: a person rules";
+const LEGEND = DMD_LEGEND.map((l) => `${l.border}: ${l.text}`).join(" · ");
 
 /** Render `model` as one SVG document. */
 export function renderSvgDecisions(model: DecisionModelDefinition, opts: DmdSvgOptions = {}): string {

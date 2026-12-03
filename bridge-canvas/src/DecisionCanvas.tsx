@@ -36,7 +36,9 @@ import {
 } from "react";
 import {
   DMD_BOX,
+  DMD_LEGEND,
   decisionBorder,
+  decisionRoleWord,
   decisionScene,
   fitText,
   fitToBoxes,
@@ -336,7 +338,9 @@ export function DecisionCanvas({
     }
     const border = decisionBorder(node.logic);
     const state = mark?.state;
-    const noteWidth = mark?.note ? Math.min(w * 0.6, textWidth(mark.note, 11) + 6) : 0;
+    // The right of the header says what a run gave, when one is drawn. Otherwise it says the box's role.
+    const role = mark?.note ? "" : decisionRoleWord(node.logic);
+    const noteWidth = mark?.note ? Math.min(w * 0.6, textWidth(mark.note, 11) + 6) : role ? role.length * DMD_BOX.roleCharWidth + DMD_BOX.roleGap : 0;
     const hasNotes = (def.decisions.find((d) => d.name === node.name) as { notes?: unknown } | undefined)?.notes;
     return (
       <g key={node.key} {...common}>
@@ -357,6 +361,11 @@ export function DecisionCanvas({
         <text x={x + DMD_BOX.padX} y={y + 19} className="slc-dmd-name">
           {fitText(node.title, w - DMD_BOX.padX * 2 - noteWidth, 13)}
         </text>
+        {role && (
+          <text x={x + w - DMD_BOX.padX} y={y + 18} textAnchor="end" className="slc-dmd-role">
+            {role}
+          </text>
+        )}
         {mark?.note && (
           <text x={x + w - DMD_BOX.padX} y={y + 19} textAnchor="end" className={`slc-dmd-note slc-dmd-note--${mark.state}`}>
             {fitText(mark.note, w * 0.6, 11)}
@@ -438,7 +447,7 @@ export function DecisionCanvas({
                 className={`slc-dmd-group${selection === g.focus ? " slc-dmd-group--selected" : ""}${errors.has(g.focus) ? " slc-dmd-group--error" : ""}`}
               />
               <text x={g.box.x + 12} y={g.box.y + 16} className="slc-dmd-group-label">
-                {fitText(`${g.name}: one request`, g.box.width - 24, 11)}
+                {fitText(`${g.name}: one request to the engine`, g.box.width - 24, 11)}
               </text>
             </g>
           ))}
@@ -452,6 +461,29 @@ export function DecisionCanvas({
         </g>
       </svg>
       {scene.nodes.length === 0 && emptyHint && <div className="slc-erd-empty">{emptyHint}</div>}
+    </div>
+  );
+}
+
+/**
+ * The legend of a decision model's drawing: the three roles and the border that
+ * tells each. A host lays it over a corner of its board. It reads the same
+ * words the still image prints (`DMD_LEGEND`), so every surface says one thing.
+ */
+export function DecisionLegend({ className, style }: { className?: string; style?: CSSProperties }) {
+  return (
+    <div className={`slc-dmd-legend${className ? ` ${className}` : ""}`} style={style} role="note" aria-label="How to read this drawing">
+      {DMD_LEGEND.map((entry) => {
+        const border = decisionBorder(entry.role);
+        return (
+          <div key={entry.role} className="slc-dmd-legend-row">
+            <svg width={26} height={14} aria-hidden="true">
+              <rect x={1.5} y={1.5} width={23} height={11} rx={3} className="slc-dmd-legend-box" style={{ strokeWidth: Math.min(border.width, 2.4), strokeDasharray: border.dash ? "4 3" : undefined }} />
+            </svg>
+            <span>{entry.text}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }

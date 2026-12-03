@@ -69,6 +69,9 @@ export const DMD_BOX = {
   rowThenGap: 16,
   charWidth: 6.4,
   nameCharWidth: 8.2,
+  /** The role word at the right of a decision's header: its letter width at 10px, and the room before it. */
+  roleCharWidth: 5.6,
+  roleGap: 14,
   minWidth: 150,
   maxWidth: 560,
   inputHeight: 32,
@@ -171,10 +174,34 @@ export function barText(bar: { name?: unknown; value?: unknown }): string {
 
 const clamp = (n: number, min: number, max: number): number => Math.min(max, Math.max(min, Math.ceil(n)));
 
+/**
+ * The three roles a reader tells apart on the drawing: a judgment (a question
+ * the engine answers), policy (a table, which code applies by rule, with the
+ * bars it reads) and a person's ruling. The word stands in the box's header,
+ * so the role is read without a legend.
+ */
+export const DMD_ROLE_WORDS = { question: "judgment", table: "policy", person: "a person rules" } as const;
+
+export type DmdRole = keyof typeof DMD_ROLE_WORDS;
+
+/** The role word of a decision's logic kind, or "" when it has none yet. */
+export function decisionRoleWord(logic: unknown): string {
+  return typeof logic === "string" && Object.prototype.hasOwnProperty.call(DMD_ROLE_WORDS, logic) ? DMD_ROLE_WORDS[logic as DmdRole] : "";
+}
+
+/** What the legend of every drawing says, one entry per role. */
+export const DMD_LEGEND: readonly { role: DmdRole; border: string; text: string }[] = [
+  { role: "question", border: "dashed", text: "judgment: a question the engine answers" },
+  { role: "table", border: "plain", text: "policy: a table decides by rule, from the bars it reads" },
+  { role: "person", border: "heavy", text: "a person rules" },
+];
+
 export function decisionNodeSize(d: DmdDecision): { width: number; height: number } {
   const text = decisionText(d);
+  const role = decisionRoleWord(d?.logic?.kind);
   const widest = Math.max(
-    words(d?.name).length * DMD_BOX.nameCharWidth,
+    // The name, then its role word at the right of the header.
+    words(d?.name).length * DMD_BOX.nameCharWidth + (role ? DMD_BOX.roleGap + role.length * DMD_BOX.roleCharWidth : 0),
     ...text.lines.map((l) => l.length * DMD_BOX.charWidth),
     ...text.rows.map((r) => DMD_BOX.rowLabelWidth + (r.text.length + r.then.length) * DMD_BOX.charWidth + DMD_BOX.rowThenGap),
   );
