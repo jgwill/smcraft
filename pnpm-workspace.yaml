@@ -1,0 +1,18 @@
+# The package folders of this repository, declared for readers that map what it provides
+# (`mw-repomap capabilities scan`, @medicine-wheel/developer-repository-mapping), which read
+# `workspaces` or this file and nothing else.
+#
+# No build here uses pnpm. Each package builds in its own folder with npm, in the
+# topological order the README's "From source" section and .github/workflows/release.yml walk.
+packages:
+  - ts
+  - bridge-protocol
+  - bridge-client
+  - bridge
+  - bridge-react
+  - bridge-canvas
+  - cli
+  - mcp
+  - skills-cli
+  - web-dist
+  - web

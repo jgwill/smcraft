@@ -1,22 +1,67 @@
-# SMCraft / Stateloom — State Machine Craft (Full Reference)
+# Stateloom (repository SMCraft) — Full Reference
 
-> Design, validate, generate and run hierarchical state machines. One declarative format (SMDF) is read by an engine, a code generator, an MCP server, a terminal CLI, a socket.io hub and a browser canvas — so an agent, a person at a shell and a person at a canvas can edit the same document while it is open, and each sees the others' edits arrive.
+> The drawing loom of the Miadi Factory. An agent and a person draw one system as linked documents: its data (`.erdf.json`), its behaviours as hierarchical state machines (`.smdf.json`), the usage scenarios that walk through them (`.sqdf.json`) and the system that joins them (`.sysdf.json`), with a decision model (`.dmdf.json`) proposed as the fourth kind of drawing. Every document is read by one engine, code generator, MCP server, terminal CLI, socket.io hub and browser canvas, so an agent, a person at a shell and a person at a canvas can edit the same document while it is open, and each sees the others' edits arrive.
 
 **Engine (npm):** `@miadi/stateloom-engine` 0.4.4 — renamed from `smcraft`, which is deprecated on npm — parser, validator, runtime, SMDF interpreter, TypeScript codegen
 **Engine (PyPI):** `miadi-stateloom-engine` 0.2.1 — the Python twin, Python codegen, CLI `smcg`
 **Protocol:** `@miadi/stateloom-protocol` 0.1.16 — also carries the ERD, sequence and system formats (types, validators, links between drawings, the scenario replay and reconcile, layouts), and the stage: tours, marks, element boxes
 **Client:** `@miadi/stateloom-client` 0.1.4 — `emitView` / `on('view')`, `joinStage`, `emitStep` / `emitLoad` / `emitControl` / `emitContext` / `emitMarks`
 **Hub:** `@miadi/stateloom` 0.1.8 — bin `smcraft-bridge`; relays `view:show`, stage rooms and marks, `GET /stage/<name>`; a live step leaves the stage after `STATELOOM_STAGE_STEP_TTL_MS` (10 min)
-**React:** `@miadi/stateloom-react` 0.1.9 — `useStage`, `createTakeRecorder`, `createCompanionThread`, `replyTour`
-**Canvas:** `@miadi/stateloom-canvas` 0.1.8 — `<StateMachineCanvas>`, `<EntityRelationshipCanvas>` and `<SequenceCanvas>`, the design surfaces as mountable components; `<StageOverlay>`, `<StageCaption>`, the mark cards, `<CompanionDock>`, drawn icons
-**CLI:** `@miadi/stateloom-cli` 0.1.5 — bin `smcx`; `smcx stage`, `smcx marks`
+**React:** `@miadi/stateloom-react` 0.1.11 — `useStage`, `createTakeRecorder`, `createCompanionThread`, `replyTour`
+**Canvas:** `@miadi/stateloom-canvas` 0.1.10 — `<StateMachineCanvas>`, `<EntityRelationshipCanvas>` and `<SequenceCanvas>`, the design surfaces as mountable components; `<StageOverlay>`, `<StageCaption>`, the mark cards, `<CompanionDock>`, drawn icons
+**CLI:** `@miadi/stateloom-cli` 0.1.7 — bin `smcx`; `smcx stage`, `smcx marks`
 **MCP:** `@miadi/stateloom-mcp` 0.4.1 — bins `stateloom-mcp`, `smcraft-mcp`; 65 tools: 22 state-machine, 10 ERD, 14 sequence, 10 system, 9 stage
 **Skills:** `@miadi/stateloom-skills` 0.5.0 — bin `stateloom`
-**Designer:** `web/` — `"private": true`; its prebuilt standalone build ships as `@miadi/stateloom-web` 0.3.5, bin `stateloom-web`
-**Framework:** RISE v1.2 (Reverse-engineer → Intent-extract → Specify → Export)
-**RISE Specs:** 70–84
+**Designer:** `web/` — `"private": true`; its prebuilt standalone build ships as `@miadi/stateloom-web` 0.3.7, bin `stateloom-web`
+**Framework:** RISE 2.3.0 (Reverse-engineer → Intent-extract → Specify → Export). Since 2.3.0 a new specification is written with its drawings, listed by one `.sysdf.json`. The loom is where they are drawn and checked. Where this goes: <https://llms.jgwill.com/llms-rise-framework.txt> § Toward 3.0, jgwill/llms-txt#48, and the loom's part jgwill/smcraft#35
+**RISE Specs:** 70–84, and 85 (the decision model) proposed on jgwill/smcraft#33
+**Capabilities:** `.miadi/capabilities.jsonl`, read by `@medicine-wheel/developer-repository-mapping`; addresses `miadi-capability://jgwill/smcraft/<kind>/<name>`
+**Claude Code plugin:** `miadi-stateloom` in jgwill/miadi-orchestration-kit
 **Repository:** https://github.com/jgwill/smcraft
 **Published at:** https://docs.smcraft.jgwill.com
+
+---
+
+## 0. The drawings, and where the loom sits
+
+### The kinds of drawing
+
+| Kind | File | Spec | What it draws | Rules | Where it stands |
+|---|---|---|---|---|---|
+| state machine | `.smdf.json` | 70 | a behaviour: states, events, transitions, guards, composite, final, history and parallel states | V001–V014 | released; an engine runs it |
+| entity-relationship diagram | `.erdf.json` | 80 | the data the behaviours act on; crow's foot or Chen is the viewer's choice | E001–E005, L001–L004 | released |
+| sequence | `.sqdf.json` | 81 | a usage scenario: participants, messages that fire events, carry entities and name the state that follows, alt / opt / loop fragments | S001–S006 | released |
+| system | `.sysdf.json` | 82 | which drawings belong together and the actors they share | Y001–Y004, L005–L009 | released; replay and reconcile run over it |
+| decision model | `.dmdf.json` | 85 | a decision: inputs, the questions a decision engine answers, the table that combines them, the person who rules, the authority it answers to | D001–D022 on the branch | proposed on jgwill/smcraft#33 (branch `rispec/85-dmdf-decision-model`), not merged; no tool on `main` reads it |
+
+A system is not a fifth kind: it lists the drawings of the other kinds and is checked as their sum. Beside the drawings sit a tour (`<name>.tour.json`, T001–T009) an agent plays on a person's canvas and the marks (`<drawing>.marks.json`) a person leaves on any drawing (Spec 83).
+
+### In the Miadi Factory
+
+The Factory keeps agent work inspectable and revisitable: each piece stays connected to the question that started it, the session trace, the evidence, the criteria it was held to and a person's judgment of it. The loom is where that work is drawn and where a person and the agent that made it look at the same element. Chronicle episodes keep their drawings at `<episode>/diagrams/<name>.<kind>.json` (`STATELOOM_CHRONICLE_ROOT` admits them to the canvas). `examples/wave-count/` is Episode 140's wave count as a system. `examples/decision-gate/` draws a typed decision inside an agent lane, from the Jev study; Episode 564 holds that study and the advance gate the decision model was first written for.
+
+### In RISE
+
+RISE 2.3.0 (2026-11-26): a new specification is written with its drawings, one or more of each kind that applies, listed by one `<topic>.sysdf.json` beside the prose, and the spec names in its first lines the system and the capability it draws. RISE 3.0, drafted on jgwill/llms-txt#48, binds the prose and the system as one model named from both sides, and has four open decisions (D1–D4): which side is trusted when the prose and an executed drawing differ, flat files or a `drawings/` folder, whether a decision model joins a system (Q3 of jgwill/smcraft#32), and an `#Element` fragment on `rise://` addresses. The loom's part: jgwill/smcraft#35 (a system's `binding` to its spec, a role per member, checks Y006, Y007 and B001–B003, `generate_rispec` writing into the topic folder) and jgwill/smcraft#32 (the decision model). The text: <https://llms.jgwill.com/llms-rise-framework.txt>, *Toward 3.0*.
+
+### In the Medicine Wheel: a capability and the system that draws it
+
+The Factory consumes the `@medicine-wheel/*` suite. `@medicine-wheel/developer-repository-mapping` (bin `mw-repomap`) reads what a git repository provides from the repository's own `.miadi/capabilities.jsonl`: one JSON line per package, command, skill, decision, app or plugin, each with a statement of at most 55 words, its stage (`specified`, `prototype`, `implementation`, `released`, `retired`), its specifications (`rise://` addresses), its issues, and who said so from what evidence. In format version 4 (0.27.19) a capability carries `systems`, the `rise://<owner>/<repo>/<path>.sysdf.json@<commit>` that draw it, and `mw-repomap capabilities map --design` reads each cited system and its member drawings from git at that revision and projects them as wheel nodes and relations. `@miadi/relational-git-repository-mapper` joins those rows with the agent sessions that worked in each repository.
+
+So the path an agent can walk is: a capability's address → its specification → the system that draws it → the drawings, opened on the canvas with `set_project_file` → and back.
+
+This repository's own file lists 10 packages, 7 commands and 14 skills. The decision model's skill (`stateloom-decision`) is at stage `specified`, pinned to rispec 85 on its branch. smcraft's rispecs 70–84 predate RISE 2.3.0 and have no systems of their own yet, so its capabilities carry `specifications` and no `systems`.
+
+```bash
+npx -y @medicine-wheel/developer-repository-mapping capabilities show      # in a clone of this repository
+mw-repomap capabilities scan --check                                        # exit 1 when the file is behind the code
+```
+
+The scan finds the packages through the root `pnpm-workspace.yaml`, which only declares the package folders. No build here uses pnpm.
+
+### In a Claude Code session
+
+The kit plugin `miadi-stateloom` (jgwill/miadi-orchestration-kit, `claude/miadi-stateloom/`) starts `@miadi/stateloom-mcp` from npm with `npx --prefix ${CLAUDE_PLUGIN_ROOT}` and carries the design skills, the commands `/system-open`, `/system-check`, `/stage-present`, `/stage-listen` and the agent `tour-editor`. Tools arrive as `mcp__plugin_miadi-stateloom_stateloom__<tool>`. The skills are copies of `skills/` here, written by `node scripts/sync-kit-plugin.mjs` after a release (`--check` reports drift). The host skills (setup, docker, service, tailnet) stay in `@miadi/stateloom-skills`.
 
 ---
 
@@ -69,33 +114,38 @@ smcraft/
 ├── ts/                    # npm: @miadi/stateloom-engine 0.4.4  (was smcraft)
 │   └── src/               # model.ts, parser.ts, runtime.ts, codegen.ts, index.ts,
 │                          # machine.ts — the SMDF interpreter (no codegen)
-├── bridge-protocol/       # npm: @miadi/stateloom-protocol 0.1.8
+├── bridge-protocol/       # npm: @miadi/stateloom-protocol 0.1.16
 │   └── src/               # definition, ops (PatchOp), apply, diff, seq, events (EV),
 │                          # tree, autoLayout, edgeRoutes, edgeLabels, glyphs, notes,
 │                          # exportName, env (envAlias), render/{mermaid,ascii},
 │                          # erd/ — the ERDF format: types, validate, links, layout, edit
-├── bridge-client/         # npm: @miadi/stateloom-client 0.1.2
+│                          # sequence/, system/ — SQDF and SYSDF, replay, reconcile
+│                          # stage/ — tours, marks, element boxes
+├── bridge-client/         # npm: @miadi/stateloom-client 0.1.4
 │   └── src/client.ts      # createBridgeClient — join/patch/full/presence
-├── bridge/                # npm: @miadi/stateloom 0.1.4 — bin smcraft-bridge
+├── bridge/                # npm: @miadi/stateloom 0.1.8 — bin smcraft-bridge
 │   └── src/               # hub.ts (startBridge), docio.ts, watcher.ts, bin.js
-├── bridge-react/          # npm: @miadi/stateloom-react 0.1.6
+├── bridge-react/          # npm: @miadi/stateloom-react 0.1.11
 │   └── src/               # session.ts, useSmcraftBridge.ts, autoLayout.ts, viewport.ts
-├── bridge-canvas/         # npm: @miadi/stateloom-canvas 0.1.4
-│   └── src/               # StateMachineCanvas.tsx, EntityRelationshipCanvas.tsx,
+├── bridge-canvas/         # npm: @miadi/stateloom-canvas 0.1.10
+│   └── src/               # StateMachineCanvas.tsx, EntityRelationshipCanvas.tsx, SequenceCanvas.tsx,
+│                          # the stage overlay, captions and mark cards,
 │                          # drill.ts, theme.ts + styles.css — every colour a --slc-* var
-├── cli/                   # npm: @miadi/stateloom-cli 0.1.3 — bin smcx
+├── cli/                   # npm: @miadi/stateloom-cli 0.1.7 — bin smcx
 │   └── src/               # index.ts, docio.ts, mutate.ts, commands/, render/
-├── mcp/                   # npm: @miadi/stateloom-mcp 0.2.6
-│   └── src/               # server.ts (17 state-machine tools, 1 resource, 1 prompt),
-│                          # erd.ts (10 ERD tools), projectSwitch.ts
-├── skills-cli/            # npm: @miadi/stateloom-skills 0.3.2 — bin stateloom
-├── skills/                # the ten skill sources the CLI installs
+├── mcp/                   # npm: @miadi/stateloom-mcp 0.4.1 — 65 tools
+│   └── src/               # server.ts (22 state-machine tools, 1 resource, 1 prompt),
+│                          # erd.ts (10), sequence (14), system (10), stage (9), projectSwitch.ts
+├── skills-cli/            # npm: @miadi/stateloom-skills 0.5.0 — bin stateloom
+├── skills/                # the thirteen skill sources the CLI installs
 ├── web/                   # source PRIVATE — the designer app (Next.js)
-├── web-dist/              # npm: @miadi/stateloom-web 0.1.9 — web/'s prebuilt standalone build
+├── web-dist/              # npm: @miadi/stateloom-web 0.3.7 — web/'s prebuilt standalone build
 ├── docker/, Dockerfile    # jgwill/stateloom — the whole loom behind one port
 ├── scripts/live-loop.sh   # one absolute source of truth for the live loop
-├── examples/              # Example SMDF and ERDF definitions
-├── rispecs/               # RISE specifications 70–80
+├── examples/              # machines, ERDs, sequences and systems (wave-count/, decision-gate/)
+├── rispecs/               # RISE specifications 70–84
+├── .miadi/capabilities.jsonl   # what this repository provides, read by the repository mapping
+├── pnpm-workspace.yaml    # declares the package folders for that scan; no build uses pnpm
 └── KINSHIP.md             # Lineage and relationships
 ```
 
@@ -639,7 +689,7 @@ Generates the TypeScript equivalent of the Python output: state enum, base state
 
 Spec 77 is the contract; this section is what shipped.
 
-### 5.1 `@miadi/stateloom-protocol` 0.1.14
+### 5.1 `@miadi/stateloom-protocol` 0.1.16
 
 Zero runtime dependencies. Everything else in the loom depends on it, and it depends on nothing — which is why the same layout, the same edge routing and the same file names appear on every surface without any of them importing each other.
 
@@ -706,7 +756,7 @@ export const EV = {
 
 **Notes:** `collectNotes(def)` → `NoteEntry[]` for either document type, the diagram's own note first. Notes live in the document (`settings.notes`, `notes` on a shape) and are ignored by every engine, validator and generator — they are for the next person to open the board.
 
-### 5.2 `@miadi/stateloom-client` 0.1.3
+### 5.2 `@miadi/stateloom-client` 0.1.4
 
 ```typescript
 import { createBridgeClient, type BridgeClient, type BridgeStatus } from "@miadi/stateloom-client";
@@ -714,7 +764,7 @@ import { createBridgeClient, type BridgeClient, type BridgeStatus } from "@miadi
 
 A framework-agnostic socket.io-client wrapper: join a room, send patches, send a full definition, receive both, track presence, and auto-resync when a sequence gap says this client missed something. No React, no DOM.
 
-### 5.3 `@miadi/stateloom` 0.1.6 — the hub
+### 5.3 `@miadi/stateloom` 0.1.8 — the hub
 
 ```bash
 npx -y @miadi/stateloom            # bin: smcraft-bridge
@@ -735,7 +785,7 @@ What it holds:
 
 **The hub never writes disk.** Durability belongs to whoever made the edit. This keeps a crashed hub from being able to corrupt a document.
 
-### 5.4 `@miadi/stateloom-react` 0.1.6
+### 5.4 `@miadi/stateloom-react` 0.1.11
 
 Peer dependency: `react ^19`.
 
@@ -755,7 +805,7 @@ The drawing helpers are re-exported here rather than re-implemented: the designe
 
 `viewport.ts` carries the pan/zoom math — `Viewport`, `Box`, `Point`, `ScaleLimits`, and the transforms between screen and world space.
 
-### 5.5 `@miadi/stateloom-cli` 0.1.4 — `smcx`
+### 5.5 `@miadi/stateloom-cli` 0.1.7 — `smcx`
 
 ```bash
 npm i -g @miadi/stateloom-cli
@@ -781,7 +831,7 @@ Every mutation is **durable-first**: persist to disk, then emit to the hub. The 
 
 `render` reads the durable `.smdf.json` straight off disk: no hub, no browser, no agent needed. It prints the absolute path it wrote.
 
-### 5.6 `@miadi/stateloom-canvas` 0.1.5 — the boards as components
+### 5.6 `@miadi/stateloom-canvas` 0.1.10 — the boards as components
 
 ```typescript
 import { StateMachineCanvas } from "@miadi/stateloom-canvas";
@@ -797,7 +847,7 @@ lets the designer and forgewright render the same board from different state. Ev
 Peer dependency `react ^19`. Depends on `stateloom-protocol` for layout, edge routing and label
 placement, so a canvas and a `smcx render` of the same document agree on where the boxes are.
 
-### 5.7 `@miadi/stateloom-mcp` 0.3.5 — see §6
+### 5.7 `@miadi/stateloom-mcp` 0.4.1 — see §6
 
 The MCP server is a bridge client like any other. It depends on `stateloom-cli` (for the render path), `stateloom-client` and `stateloom-protocol`.
 
@@ -826,7 +876,9 @@ The MCP server is a bridge client like any other. It depends on `stateloom-cli` 
 
 The package ships two bins: `stateloom-mcp` and `smcraft-mcp`. The second is the pre-rename name, kept so an existing registration does not break.
 
-### The 17 state-machine tools
+### The state-machine tools
+
+22 in all. The tables below hold the first fifteen. The other seven describe and annotate a machine in place: `add_object(instance, class)`, `update_state(name, description?, kind?, prompt?)`, `update_event(id, description)`, `remove_transition(state, event, nextState?)`, `set_prompt(state, prompt)`, and `get_notes` / `set_notes` (below, for every document type).
 
 **Build**
 
@@ -919,6 +971,10 @@ The active document's type is its extension. `set_project_file` takes a `.smdf.j
 
 `create_system(namespace, name, description?, path?, members?)` · `add_member(path)` (stored relative to the system file when beneath it) · `remove_member` · `add_actor(name, kind, description?, wheelNode?)` · `remove_actor` · `set_reconcile_mode(mode)` · `check_system(system?)` — issues by rule, errors first, each machine's own V rules included, then one replay line per path · `replay_scenario(sequence?, system?)` · `reconcile_scenario(sequence?, system?, apply?)` — a dry run by default; `apply: true` writes each changed machine and patches its room, writes ERDs and the system and sends them whole · `show(member?, focus?, note?, system?)` — the canvases open on the system switch member and select the element. The system a tool acts on: the argument, else the active system, else the last one used, else a `.sysdf.json` beside the active document that lists it. `generate_rispec` with a system active writes one rispec: data, behaviour per machine, each scenario path as a Creative Advancement Scenario, and L008 findings and open items as questions.
 
+### Stage tools — showing the work, reading the pointing
+
+`show_step(say, doc?, focus?, spotlight?, region?, title?, system?, audio?)` · `write_tour(name, steps, …)` · `play_tour(tour?, from?, autoplay?)` · `stage_control(action, index?)` · `read_marks(doc?, system?, all?)` · `answer_mark(id, text?, resolve?, show?)` · `add_mark(text, elements?, region?, kind?)` · `await_marks(timeoutSeconds?)` · `what_is_on_screen()`. Spec 83. Read the marks before replying to a person who has the canvas open.
+
 ### Design session protocol
 1. **Point** — `set_project_file` (or let `STATELOOM_PROJECT_FILE` do it)
 2. **Initialize** — `create_state_machine` or `load_definition`
@@ -931,7 +987,7 @@ The active document's type is its extension. `set_project_file` takes a `.smdf.j
 
 ## 7. Agent Skills
 
-`@miadi/stateloom-skills` 0.4.6, bin `stateloom` (alias `stateloom-skills`).
+`@miadi/stateloom-skills` 0.5.0, bin `stateloom` (alias `stateloom-skills`).
 
 ```bash
 npx -y @miadi/stateloom-skills skills list
@@ -941,7 +997,7 @@ npx -y @miadi/stateloom-skills skills install --all
 
 `install` copies a ready-to-use `SKILL.md` into `.claude/skills/`, so an agent that has never seen this system arrives already knowing how to drive it. The sources live in `./skills/` in this repository and are synced into the package at build/pack time.
 
-Twelve skills, one per surface of the system:
+Thirteen skills, one per surface of the system:
 
 - `stateloom-setup` — stand it all up from nothing
 - `stateloom-docker` — the same loom as one container image behind one port
@@ -949,6 +1005,7 @@ Twelve skills, one per surface of the system:
 - `stateloom-erd` — design the data beside the machines: a `.erdf.json` entity-relationship diagram, its rules, `check_links` against the machines, `stateOf`, and the two notations that are a view and never data
 - `stateloom-sequence` — tell a usage scenario in a `.sqdf.json`: participants, messages that fire a machine's events, carry entities and name the state that follows, and fragments with their branch point
 - `stateloom-system` — the drawings as one system: `check_system`, the replay, reconcile in `propose` or `auto` mode, `show` to point the canvas, and one rispec from a whole system
+- `stateloom-stage` — show the work on the person's canvas as a step or a tour, and read and answer the marks they leave on any drawing (Spec 83)
 - `stateloom-live-loop` — agent and human on one board
 - `stateloom-render` — draw it, from any of the three surfaces
 - `stateloom-codegen` — SMDF → Python / TypeScript
@@ -957,6 +1014,8 @@ Twelve skills, one per surface of the system:
 - `stateloom-tailnet` — publish that pair on a private Tailscale tailnet as one named Service with **two** endpoints (canvas on 443, hub on 4599). Both are needed: the bridge URL is dialled by the *visitor's* browser, so a canvas-only Service gives a remote viewer a board that renders and never moves, with no error on either side. Both must be TLS (an HTTPS canvas cannot open a plain-HTTP socket), and Services route by **port only** — `--set-path` is accepted and silently dropped.
 
 The package also exports `@miadi/stateloom-skills/catalog` for programmatic access to the skill list.
+
+In Claude Code the nine design skills also arrive with the kit plugin `miadi-stateloom` (§0), together with the MCP server. The skills here are canonical; the plugin's are copies.
 
 ---
 
@@ -1216,6 +1275,8 @@ A Zustand store holds the definition, layout (positions + viewport), `docPath`, 
 
 ## 13. RISE Specifications
 
+Under RISE 2.3.0 a specification in any repository is written with its drawings, and those drawings are made here: SMDF (Spec 70), ERDF (Spec 80), SQDF (Spec 81, `rispecs/81-sqdf-format.spec.md`), and one SYSDF system listing them (Spec 82, `rispecs/82-sysdf-system.spec.md`). What a system will carry so it names the spec it draws (a binding, a role per member, checks between prose and drawings, an export written into the topic folder) is jgwill/smcraft#35. It is proposed, not built.
+
 **[70 — SMDF Format](./rispecs/70-smdf-format.spec.md)** — schema, state types (leaf, composite, final, history, parallel, root), validation V001–V014, JSON primary with XML legacy. The canonical representation every package consumes.
 
 **[71 — Runtime Engine](./rispecs/71-runtime-engine.spec.md)** — State with StateKind, Context, ContextAsync, TransitionHelper (LCA algorithm, entry/exit chains), the IObserver protocol. Timers via `threading.Timer` / `setTimeout`. State serialization. The `Machine` interpreter extends this spec.
@@ -1238,12 +1299,28 @@ A Zustand store holds the definition, layout (positions + viewport), `docPath`, 
 
 **[80 — ERDF Format](./rispecs/80-erdf-format.spec.md)** — the entity-relationship sibling of SMDF: entities, attributes, relationships, rules E001–E005, the by-name link to the machines and its rules L001–L004, the MCP tools, the two notations as a view, the canvas and the ERD workspace.
 
+**[81 — SQDF Format](./rispecs/81-sqdf-format.spec.md)** — a usage scenario as a sequence: participants, ordered messages that fire events, carry entities and name the state that follows, fragments with their branch point, rules S001–S006.
+
+**[82 — SYSDF](./rispecs/82-sysdf-system.spec.md)** — the drawings as one system: members and actors, checks Y001–Y004 and L005–L009, the scenario replay by the runtime's own rules, reconcile in `propose` or `auto` mode, `show`, the canvas's system map.
+
+**[83 — The Stage and the Marks](./rispecs/83-stage-and-marks.spec.md)** — steps and tours an agent plays on a person's canvas (T001–T009), marks a person leaves on elements or an area of any drawing, the thread the agent answers in.
+
+**[84 — Talking on the Canvas](./rispecs/84-talking-on-the-canvas.spec.md)** — a take recorded about a drawing into a Mia episode companion, and the reply played as a tour while its voice plays.
+
+**[85 — DMDF, the decision model](./rispecs/85-dmdf-decision-model.spec.md)** (proposed) — the specification is on `main`; its implementation is on branch `rispec/85-dmdf-decision-model` (jgwill/smcraft#33, issue jgwill/smcraft#32): inputs, questions a decision engine answers, tables, the person who rules, authority before scoring, the decision instance pinned to the version it ran on and reviewed on its drawing. Not merged before Guillaume answers its questions.
+
 ---
 
 ## 14. KINSHIP Relationships
 
 ### Identity
-SMCraft is the **Architect's Toolkit** — it does not trade, analyze or decide. It provides the structural framework other systems use to organize their state transitions with correctness guarantees.
+Stateloom (repository SMCraft) is the **drawing loom of the Miadi Factory**. It does not trade, analyze or decide. It is where a system's data, behaviours, scenarios and, once released, decisions are drawn, checked against each other and run, and where a person and an agent look at the same drawing.
+
+### In the Miadi Factory
+- **jgwill/Miadi** — the Factory. Chronicle episodes keep their drawings under `<episode>/diagrams/`; `rispecs/spec-system-binding/` proposes how a spec and its system bind (RISE 3.0, D1–D4).
+- **jgwill/miadi-orchestration-kit** — the plugin `miadi-stateloom` carries the design skills and the MCP server to sessions; `mia-episode-companion` is the conversation the Talk dock records into (Spec 84); the operator desk's `repository-capabilities` skill teaches how a repository states what it provides.
+- **jgwill/medicine-wheel** — `@medicine-wheel/developer-repository-mapping` reads `.miadi/capabilities.jsonl` and follows a capability's `systems` to its drawings on the wheel (§0).
+- **jgwill/llms-txt** — the RISE text; it pulls this repository's `llms.txt` as `llms-stateloom-suite.md` and distributes it to each host's `/etc/claude-code`.
 
 ### Upstream (Feeds From)
 - **caishen** — the original C# StateForge runtime patterns and SMCG code generation. RISE Specs 60-63 define the contracts SMCraft reimplements.
@@ -1378,8 +1455,8 @@ npx -y @miadi/stateloom-skills skills install --all
 
 ## 17. For LLMs
 
-### When to use SMCraft
-Designing a stateful workflow with hierarchical states, events and transitions; generating executable state machine code from a declarative definition; running a definition directly without a build step (`@miadi/stateloom-engine/machine`); validating structure before anything is generated; designing a machine collaboratively with a human who is watching a canvas.
+### When to use the loom
+Writing a specification with its drawings (RISE 2.3.0): the data as an ERD, behaviours as state machines, usage scenarios as sequences, one system listing them; checking that the names crossing between them agree; replaying a scenario through the machines; showing a design to a person on their canvas and reading what they mark. Designing a stateful workflow with hierarchical states, events and transitions; generating executable state machine code from a declarative definition; running a definition directly without a build step (`@miadi/stateloom-engine/machine`); validating structure before anything is generated; designing a machine collaboratively with a human who is watching a canvas.
 
 ### Key design decisions
 1. **SMDF is the single source of truth** — every package parses the same format.
@@ -1405,6 +1482,8 @@ Definitions `{name}.smdf.json` · generated Python `{snake_case_name}_fsm.py` ·
 ## Cross-Repository Links
 
 - [Master LLM Index](https://llms.jgwill.com/llms-full.txt): Guidance portfolio — STC ↔ FSM equivalence documentation
-- [RISE Framework](https://llms.jgwill.com/llms-rise-framework.txt): Specification methodology for rispecs 60-79
+- [RISE Framework](https://llms.jgwill.com/llms-rise-framework.txt): Specification methodology; since 2.3.0 a specification is written with its drawings, *Toward 3.0* binds the two
+- [Medicine Wheel](https://docs.medicine-wheel.jgwill.com/llms.txt): the repository mapping that reads `.miadi/capabilities.jsonl` and a capability's systems
+- [miadi-stateloom plugin](https://github.com/jgwill/miadi-orchestration-kit/tree/main/claude/miadi-stateloom): the loom in one Claude Code install
 - [Structural Tension Charts](https://llms.jgwill.com/llms-structural-tension-charts.txt): STC methodology — conceptual isomorphism with FSM (desired outcome = target state)
 - [Veritas](https://docs.veritas.jgwill.com/llms.txt): MMOT evaluation format — smcraft-evaluation.tandt.json is a Veritas Type 2 model for self-assessment

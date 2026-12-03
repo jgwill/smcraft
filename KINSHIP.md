@@ -2,7 +2,7 @@
 
 ## Identity
 
-**SMCraft** (State Machine Craft) is a standalone framework for designing, generating, and running hierarchical state machines. It exists independently of any specific domain — usable for trading workflows, order processing, UI flows, game logic, creative process stages, or any stateful system.
+**Stateloom** (repository SMCraft, State Machine Craft) is the drawing loom of the Miadi Factory: a person and an agent draw a system's data (ERD), behaviours (state machines), usage scenarios (sequences) and the system that joins them, check them against each other, run the machines, and write a RISE specification from them. A decision model is proposed as the fourth kind of drawing (Spec 85). The state machine framework it began as is still domain-agnostic: trading workflows, order processing, UI flows, game logic, creative process stages, or any stateful system.
 
 ## Origin
 
@@ -15,15 +15,22 @@ Extracted from the **Caishen** legacy C# platform's `StateForge.StateMachine` li
 | 70 | `rispecs/70-smdf-format.spec.md` | SMDF schema, validation V001-V014, JSON/XML |
 | 71 | `rispecs/71-runtime-engine.spec.md` | State, Context, ContextAsync, TransitionHelper, observers |
 | 72 | `rispecs/72-code-generator.spec.md` | Python + TS targets, CLI, codegen unification |
-| 73 | `rispecs/73-mcp-server.spec.md` | 11 MCP tools, design session protocol |
+| 73 | `rispecs/73-mcp-server.spec.md` | the MCP tool surface (65 tools in 0.4.1), design session protocol |
 | 74 | `rispecs/74-web-designer.spec.md` | Components, store, canvas, MMOT drill-down vision |
 | 80 | `rispecs/80-erdf-format.spec.md` | ERDF — the data beside the machines, E001–E005, L001–L004 |
 | 81 | `rispecs/81-sqdf-format.spec.md` | SQDF — usage scenarios as sequences, S001–S006 |
 | 82 | `rispecs/82-sysdf-system.spec.md` | SYSDF — the drawings as one system: checks, the scenario replay, reconcile (propose / auto) |
 | 83 | `rispecs/83-stage-and-marks.spec.md` | The stage and the marks — tours an agent plays on the canvas, marks a person leaves on any drawing |
 | 84 | `rispecs/84-talking-on-the-canvas.spec.md` | Talking on the canvas — a take recorded about a drawing, Mia's reply heard while the canvas walks it (the episode companion's phone page, reused) |
+| 85 | `rispecs/85-dmdf-decision-model.spec.md` (branch `rispec/85-dmdf-decision-model`) | DMDF — the decision model, proposed on jgwill/smcraft#33, not merged |
 
 ## Relationships
+
+### In the Miadi Factory
+- **jgwill/Miadi** — the Factory. Chronicle episodes keep their drawings under `<episode>/diagrams/`. The loom is where the Factory's agent work is drawn and where a person and the agent that made it review the same drawing.
+- **jgwill/medicine-wheel** — the Factory consumes the `@medicine-wheel/*` suite. `@medicine-wheel/developer-repository-mapping` reads this repository's `.miadi/capabilities.jsonl`, and in format version 4 follows a capability's `systems` (`.sysdf.json` at a pinned commit) to its drawings and onto the wheel.
+- **jgwill/miadi-orchestration-kit** — the plugin `claude/miadi-stateloom/` carries this repository's design skills (copied by `scripts/sync-kit-plugin.mjs`) and the MCP server to Claude Code sessions. The operator desk's `repository-capabilities` skill teaches how any repository states what it provides.
+- **jgwill/llms-txt** — the RISE framework. Since 2.3.0 a specification is written with its drawings, and those drawings are made here. RISE 3.0 (jgwill/llms-txt#48) binds the two; the loom's part is jgwill/smcraft#35 and jgwill/smcraft#32. It pulls this repository's `llms.txt` as `llms-stateloom-suite.md`.
 
 ### Upstream (Feeds From)
 - **caishen** — Original C# source for the StateForge runtime patterns and SMCG code generation approach
@@ -70,4 +77,4 @@ SMCraft operates primarily in **WEST** (validation, structure, reflection) — i
 
 ## Bundle Role
 
-SMCraft is the **Architect's Toolkit** — it doesn't trade, analyze, or decide. It provides the structural framework that other systems use to organize their state transitions with correctness guarantees. Its growing role is as the structural engine for both trading workflows (jgt-strategy-api FSMs) and creative workflows (mia-code-server lifecycle stages).
+SMCraft began as the **Architect's Toolkit**, and it still does not trade, analyze, or decide. It provides the structural framework that other systems use to organize their state transitions with correctness guarantees. Its growing role is as the structural engine for both trading workflows (jgt-strategy-api FSMs) and creative workflows (mia-code-server lifecycle stages).

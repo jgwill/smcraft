@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "SMCraft / Stateloom",
-  "description": "Design, validate, generate and run hierarchical state machines, the ERDs they act on, and the sequences that walk through them, joined as one system (SMDF/ERDF/SQDF/SYSDF) and shared live by an engine, codegen, an MCP server, a CLI, a socket hub and a browser canvas.",
+  "description": "The drawing loom of the Miadi Factory: design, validate, generate and run hierarchical state machines, the ERDs they act on and the sequences that walk through them, joined as one system (SMDF/ERDF/SQDF/SYSDF, with a decision model, DMDF, proposed), shared live by an engine, codegen, an MCP server, a CLI, a socket hub and a browser canvas, and written into RISE specifications.",
   "excludeFolders": [
     "archive",
     "archived",
