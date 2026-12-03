@@ -16,8 +16,11 @@ export type { RasterOptions, RasterResult } from "./raster.js";
 export {
   renderDiagramToFile,
   renderDiagramText,
+  renderDecisionToFile,
+  renderDecisionText,
   defaultOutputPath,
+  defaultDecisionOutputPath,
   stampedOutputPath,
   DIAGRAM_FORMATS,
 } from "./file.js";
-export type { DiagramFormat, RenderDiagramOptions, RenderedDiagram } from "./file.js";
+export type { DiagramFormat, RenderDiagramOptions, RenderDecisionOptions, RenderedDiagram } from "./file.js";

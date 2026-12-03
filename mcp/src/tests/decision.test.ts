@@ -21,6 +21,7 @@ import {
   evaluateDecisions,
   readLedger,
   renderMermaidDecisions,
+  renderSvgDecisions,
   replayLedger,
   toEngineRequest,
   type DecisionModelDefinition,
@@ -261,11 +262,17 @@ test("the tools that answer by extension read, load, draw and annotate a decisio
     const got = decisionGetDefinition(r.host);
     assert.deepEqual(JSON.parse(got.content[0].text), r.read());
 
-    const drawn = decisionRender(r.host, {});
+    const drawn = await decisionRender(r.host, {});
     const out = join(r.dir, "advance-gate.dmd.mmd");
     assert.match(drawn.content[0].text, new RegExp(`^Rendered decision model 'AdvanceGate' → ${out.replace(/[.\\/]/g, "\\$&")} \\(\\d+ bytes\\)$`));
     assert.equal(readFileSync(out, "utf8"), renderMermaidDecisions(r.read()));
-    assert.equal(decisionRender(r.host, { format: "png" }).isError, true);
+    // The drawing the canvas shows, as a still image beside the document.
+    const svg = await decisionRender(r.host, { format: "svg" });
+    assert.equal(svg.isError, undefined, svg.content[0].text);
+    const svgOut = join(r.dir, "advance-gate.dmd.svg");
+    assert.ok(svg.content[0].text.includes(`→ ${svgOut} (`));
+    assert.equal(readFileSync(svgOut, "utf8"), renderSvgDecisions(r.read()));
+    assert.equal((await decisionRender(r.host, { format: "ascii" })).isError, true);
 
     const noted = decisionSetNotes(r.host, "band", "Why is the uncertain band 0.4 to 0.6?");
     assert.equal(noted.isError, undefined, noted.content[0].text);
@@ -317,7 +324,7 @@ test("a document in the wrong shape is refused in words by every tool, and none 
       const out = await r.call(tool, args);
       assert.doesNotMatch(out.text, /TypeError|is not iterable|is not a function/, tool);
     }
-    assert.equal(decisionRender(r.host, {}).isError, undefined);
+    assert.equal((await decisionRender(r.host, {})).isError, undefined);
     // A note a hand wrote as a list of paragraphs is read as text.
     assert.match(decisionGetNotes(r.host).content[0].text, /\[diagram\]\nfirst paragraph\n\nsecond paragraph/);
   } finally {

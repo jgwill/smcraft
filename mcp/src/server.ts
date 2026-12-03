@@ -1465,7 +1465,7 @@ function openOnDesktop(path: string): string {
 
 server.tool(
   "render_diagram",
-  "Draw the current state machine as a picture. Writes the file next to the project document (or at `path`) and returns its absolute path — plus the image itself for png, so it can be looked at without leaving the conversation. Formats: png (raster, needs librsvg/Inkscape/ImageMagick/Chrome on the host), svg (needs nothing), mermaid, ascii. Pass stamp:true to keep every render instead of overwriting one file. An ERD renders as mermaid (<name>.erd.mmd), a sequence as mermaid (<name>.seq.mmd), a decision model as mermaid (<name>.dmd.mmd), and a system as one markdown file of its members' mermaid (<name>.sys.md).",
+  "Draw the current state machine as a picture. Writes the file next to the project document (or at `path`) and returns its absolute path — plus the image itself for png, so it can be looked at without leaving the conversation. Formats: png (raster, needs librsvg/Inkscape/ImageMagick/Chrome on the host), svg (needs nothing), mermaid, ascii. Pass stamp:true to keep every render instead of overwriting one file. An ERD renders as mermaid (<name>.erd.mmd), a sequence as mermaid (<name>.seq.mmd), a decision model as mermaid by default (<name>.dmd.mmd) and as svg or png when asked (<name>.dmd.svg, <name>.dmd.png: the drawing the canvas shows), and a system as one markdown file of its members' mermaid (<name>.sys.md).",
   {
     format: z.enum(["png", "svg", "mermaid", "ascii"]).optional(),
     path: z.string().optional(),
@@ -1478,7 +1478,7 @@ server.tool(
     if (isErdfPath(PROJECT_FILE)) return erdRender(erdHost, { format, path, stamp });
     if (isSqdfPath(PROJECT_FILE)) return sequenceRender(sequenceHost, { format, path, stamp });
     if (isSysdfPath(PROJECT_FILE)) return systemRender(systemHost, { format, path, stamp });
-    if (isDmdfPath(PROJECT_FILE)) return decisionRender(decisionHost, { format, path, stamp });
+    if (isDmdfPath(PROJECT_FILE)) return decisionRender(decisionHost, { format, path, stamp, scale, theme });
     const def = readDef();
     if (!def)
       return {

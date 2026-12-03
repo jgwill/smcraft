@@ -37,7 +37,7 @@ import {
   type DecisionModelDefinition,
   type DmdValidationError,
 } from "@miadi/stateloom-protocol";
-import { stampedOutputPath } from "@miadi/stateloom-cli/render";
+import { defaultDecisionOutputPath, renderDecisionToFile, stampedOutputPath } from "@miadi/stateloom-cli/render";
 import { formatNotes } from "./erd.js";
 import { writeFileAtomic } from "./atomicWrite.js";
 
@@ -51,6 +51,11 @@ export interface DecisionHost {
 }
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
+/** A render's answer: its first part is always text, and a png comes with its picture. */
+export type RenderResult = {
+  content: [{ type: "text"; text: string }, ...({ type: "text"; text: string } | { type: "image"; data: string; mimeType: string })[]];
+  isError?: boolean;
+};
 
 const ok = (text: string): ToolResult => ({ content: [{ type: "text", text }] });
 const fail = (text: string): ToolResult => ({ content: [{ type: "text", text }], isError: true });
@@ -167,18 +172,47 @@ export function decisionLoadDefinition(host: DecisionHost, json: string): ToolRe
   );
 }
 
-export function decisionRender(host: DecisionHost, opts: { format?: string; path?: string; stamp?: boolean }): ToolResult {
+/** A png under this size comes back in the answer as a picture. */
+const INLINE_IMAGE_LIMIT = 1_500_000;
+
+export async function decisionRender(
+  host: DecisionHost,
+  opts: { format?: string; path?: string; stamp?: boolean; scale?: number; theme?: "dark" | "light" },
+): Promise<RenderResult> {
+  const fail = (text: string): RenderResult => ({ content: [{ type: "text", text }], isError: true });
   const doc = host.projectFile();
   const def = readDecisionModel(doc);
   if (!def) return fail(`No decision model at ${doc}.`);
   const format = opts.format ?? "mermaid";
-  if (format !== "mermaid") {
-    return fail(`A decision model renders as mermaid only (asked for ${format}); svg and png are not drawn for a decision model yet.`);
-  }
+  if (format === "ascii") return fail("A decision model has no ascii drawing: ask for mermaid, svg or png.");
   if (opts.path) {
     const denial = host.outsideRoot(opts.path);
     if (denial) return fail(denial);
   }
+  if (format === "svg" || format === "png") {
+    // The drawing the canvas shows (`decisionScene`), as a still image: `<name>.dmd.svg` or `.dmd.png`.
+    try {
+      const result = await renderDecisionToFile(def, { format, out: opts.path, doc, scale: opts.scale, theme: opts.theme, stamp: opts.stamp });
+      const size = result.width && result.height ? `, ${result.width}×${result.height}` : "";
+      const how = result.backend ? `, drawn by ${result.backend}` : "";
+      const note = `Rendered decision model '${def.settings?.name ?? ""}' → ${result.path} (${result.bytes} bytes${size}${how})`;
+      if (format === "png" && result.bytes <= INLINE_IMAGE_LIMIT) {
+        return {
+          content: [
+            { type: "text", text: note },
+            { type: "image", data: readFileSync(result.path).toString("base64"), mimeType: "image/png" },
+          ],
+        };
+      }
+      return { content: [{ type: "text", text: note }] };
+    } catch (e) {
+      return fail(
+        `render_diagram (${format}) failed: ${e instanceof Error ? e.message : String(e)}\n` +
+          `An SVG needs no rasterizer: retry with format "svg" (it would land at ${defaultDecisionOutputPath(doc, "svg")}).`,
+      );
+    }
+  }
+  if (format !== "mermaid") return fail(`A decision model renders as mermaid, svg or png (asked for ${format}).`);
   // `.dmd.mmd`, so the drawings of documents that share a basename never overwrite each other.
   const out = opts.path
     ? resolve(opts.path)
