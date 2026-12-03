@@ -165,6 +165,39 @@ export type {
   LedgerReplayOutcome,
 } from "./decision/ledger.js";
 export { renderMermaidDecisions } from "./render/mermaidDecisions.js";
+export {
+  DMD_BOX,
+  DMD_ELEMENT_KINDS,
+  DECISION_LAYOUT_DEFAULTS,
+  barText,
+  barsRead,
+  barNodeSize,
+  decisionAutoLayout,
+  decisionEdges,
+  decisionGroupBoxes,
+  decisionNodeSize,
+  decisionRowBox,
+  decisionText,
+  dmdKey,
+  dmdRuleKey,
+  inputNodeSize,
+  knowledgeNodeSize,
+} from "./decision/layout.js";
+export type {
+  DecisionLayoutOptions,
+  DmdEdge,
+  DmdEdgeKind,
+  DmdElementKind,
+  DmdGroupBox,
+  DmdNodeText,
+  DmdRowText,
+} from "./decision/layout.js";
+export { decisionPositions, decisionScene, routeDecisionEdges } from "./decision/scene.js";
+export type { DmdMoved, DmdNodeKind, DmdScene, DmdSceneEdge, DmdSceneNode, DmdSceneRow } from "./decision/scene.js";
+export { decisionRunMarks } from "./decision/runMarks.js";
+export type { DmdNodeMark, DmdNodeState, DmdRowState, DmdRunMarks } from "./decision/runMarks.js";
+export { renderSvgDecisions, decisionBorder, notchedPath, fitText } from "./render/svgDecisions.js";
+export type { DmdSvgOptions, DmdSvgTheme } from "./render/svgDecisions.js";
 export * from "./system/definition.js";
 export {
   updateSystemSettings,
