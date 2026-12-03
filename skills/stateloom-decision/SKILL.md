@@ -48,7 +48,8 @@ somebody else has been working on.
 |---|---|
 | Read and write | `get_definition()`, `load_definition(json)`, `get_notes()`, `set_notes(target?, notes)` (target: an input, a knowledge or a decision) |
 | Check | `validate_decision_model()`; in a system, `check_system` adds D008 |
-| Draw | `render_diagram()` writes `<name>.dmd.mmd` (Mermaid; svg and png are not drawn yet) |
+| Draw | `render_diagram()` writes `<name>.dmd.mmd` (Mermaid, the default). `render_diagram(format: "svg" \| "png")` writes `<name>.dmd.svg` or `.png`, the drawing the canvas shows. From a shell: `smcx --doc <file>.dmdf.json render [--as png]` |
+| Show on the canvas | The designer opens a `.dmdf.json` as a drawing. `show_step`, `play_tour` and `add_mark` name its elements: `input:<name>`, `decision:<name>`, `knowledge:<name>`, `bar:<name>`, `group:<name>`, `rule:<decision>.<n>` (from 1), `rule:<decision>.failure` |
 | Ask (nothing is sent) | `decision_request(values, group?, model?, rotation?, option_order?)` |
 | Run from recorded answers | `simulate_decision(answers, values?, rulings?, bars?)`, `replay_decision_ledger(ledger?, bars?, json?)` |
 

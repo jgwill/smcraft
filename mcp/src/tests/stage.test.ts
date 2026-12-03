@@ -14,6 +14,7 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -204,6 +205,55 @@ test("add_mark pins the agent's question; await_marks returns at the person's ne
 
     const timeout = await r.call("await_marks", { timeoutSeconds: 1, doc: join(r.dir, ERD) });
     assert.match(timeout.text, /No new mark in 1s/);
+  } finally {
+    await r.close();
+  }
+});
+
+test("a decision model is shown, toured and marked by the focus names of its elements", async () => {
+  const r = await rig();
+  try {
+    const GATE = "advance-gate.dmdf.json";
+    cpSync(fileURLToPath(new URL(`../../../examples/advance-gate/${GATE}`, import.meta.url)), join(r.dir, GATE));
+
+    const shown = await r.call("show_step", {
+      doc: GATE,
+      focus: "rule:band.2",
+      spotlight: ["rule:band.2", "bar:uncertain_from", "bar:uncertain_to", "decision:ruling"],
+      say: "Between the two bars the act is held for the person.",
+    });
+    assert.equal(shown.isError, false, shown.text);
+    const step = r.sent[0].env.step as { doc: string; focus: string; spotlight: string[] };
+    assert.equal(step.doc, join(r.dir, GATE));
+    assert.equal(step.focus, "rule:band.2");
+    assert.deepEqual(step.spotlight, ["rule:band.2", "bar:uncertain_from", "bar:uncertain_to", "decision:ruling"]);
+
+    const toured = await r.call("write_tour", {
+      name: "How the gate decides",
+      steps: [
+        { doc: GATE, focus: "group:gate", say: "Seven questions go to the engine in one request." },
+        { doc: GATE, spotlight: ["input:action", "decision:deletes", "knowledge:SixTriggers"], say: "Each is a judgment on the act." },
+        { doc: GATE, focus: "rule:band.failure", say: "With no valid answer the act is held." },
+      ],
+    });
+    assert.equal(toured.isError, false, toured.text);
+    const played = await r.call("play_tour", {});
+    assert.equal(played.isError, false, played.text);
+    const load = r.sent.find((s) => s.kind === "load")!.env as { tour: { steps: { doc?: string; focus?: string }[] } };
+    assert.equal(load.tour.steps[2].doc, join(r.dir, GATE));
+    assert.equal(load.tour.steps[2].focus, "rule:band.failure");
+
+    r.setActive(GATE);
+    const added = await r.call("add_mark", { elements: ["rule:band.2", "bar:uncertain_to"], text: "Should the upper bar be 0.6 or 0.65?" });
+    assert.equal(added.isError, false, added.text);
+    const sidecar = join(r.dir, "advance-gate.dmdf.marks.json");
+    const file = JSON.parse(readFileSync(sidecar, "utf8")) as MarksFile;
+    assert.deepEqual(file.marks[0].elements, ["rule:band.2", "bar:uncertain_to"]);
+    assert.equal(JSON.parse(readFileSync(join(r.dir, GATE), "utf8")).decisions.length, 9, "a mark never changes the document");
+
+    const bad = await r.call("show_step", { doc: GATE, focus: "verdict:band", say: "x" });
+    assert.equal(bad.isError, true);
+    assert.match(bad.text, /T004/);
   } finally {
     await r.close();
   }
