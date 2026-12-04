@@ -7,6 +7,7 @@
  * subcommands mutate the durable doc (persist-then-emit), stream the live doc,
  * boot the hub, or inspect presence.
  */
+import { createRequire } from "node:module";
 import { Command } from "commander";
 import { envAlias } from "@miadi/stateloom-protocol";
 import { resolveDocId } from "./docio.js";
@@ -30,7 +31,8 @@ const program = new Command();
 program
   .name("smcx")
   .description("stateloom design-surface CLI — drive the live stateloom bridge from the terminal")
-  .version("0.1.2")
+  // The package's own version: a hand-written string here said 0.1.2 through four releases.
+  .version((createRequire(import.meta.url)("../package.json") as { version: string }).version)
   .option("--bridge <url>", "bridge socket.io URL", envAlias("BRIDGE_URL"))
   .option("--doc <path>", "SMDF project file (docId)", envAlias("PROJECT_FILE"))
   .option("--name <label>", "presence label for this CLI client");
