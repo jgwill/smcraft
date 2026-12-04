@@ -1,6 +1,6 @@
 ---
 name: stateloom-decision
-description: Write, check, draw and replay a decision model through the stateloom MCP tools, as a .dmdf.json beside a system's state machines, ERD and scenarios. Use when creating or editing a .dmdf.json, calling validate_decision_model, decision_request, simulate_decision or replay_decision_ledger, drawing what a decision engine (Jev) is asked and what a table decides from its answers, writing a question with its criterion (noul, choice, score), a question group, a decision table with its hit policy and its rules in the rule language, bars, a failure route or a person's ruling, fixing D001-D022 errors, replaying recorded answers or a ledger without calling an engine, trying another bar on recorded runs, or joining a decision model to a system (D008).
+description: Write, check, draw, run and replay a decision model through the stateloom MCP tools, as a .dmdf.json beside a system's state machines, ERD and scenarios. Use when creating or editing a .dmdf.json, calling validate_decision_model, decision_request, simulate_decision, replay_decision_ledger or run_decision, running a decision from its document with smcx decide (the engine asked, one ledger line written) or replaying a recorded run by its decision id, drawing what a decision engine (Jev) is asked and what a table decides from its answers, writing a question with its criterion (noul, choice, score), a question group, a decision table with its hit policy and its rules in the rule language, bars, a failure route or a person's ruling, fixing D001-D022 errors, replaying recorded answers or a ledger without calling an engine, trying another bar on recorded runs, or joining a decision model to a system (D008).
 ---
 
 # A decision model through the MCP tools
@@ -21,7 +21,9 @@ Three boundaries hold everywhere, and the tools enforce them:
    for it. Until it is recorded, it is `awaiting_owner`.
 3. **What is asked is apart from who answers.** The provider and its model go in `binding`.
 
-No tool here calls an engine. A call costs paid tokens and is a person's decision.
+One tool calls an engine: `run_decision`, which from a shell is `smcx decide`. A call costs
+paid tokens, so run a decision when the work asks for one, and show the request first
+(`dry`) when the person has not seen it. Every other tool asks nothing.
 
 ---
 
@@ -52,6 +54,8 @@ somebody else has been working on.
 | Show on the canvas | The designer opens a `.dmdf.json` as a drawing. `show_step`, `play_tour` and `add_mark` name its elements: `input:<name>`, `decision:<name>`, `knowledge:<name>`, `bar:<name>`, `group:<name>`, `rule:<decision>.<n>` (from 1), `rule:<decision>.failure` |
 | Ask (nothing is sent) | `decision_request(values, group?, model?, rotation?, option_order?)` |
 | Run from recorded answers | `simulate_decision(answers, values?, rulings?, bars?)`, `replay_decision_ledger(ledger?, bars?, json?)` |
+| Run from the document (asks the engine, writes one ledger line) | `run_decision(values?, value_files?, subject?, by?, ledger?, answers_file?, dry?, model?, max_input_bytes?)`. From a shell: `smcx --doc <file>.dmdf.json decide name=value name=@file --subject "…" --by <who> [--ledger F]` |
+| Replay one recorded run by its id (no engine, nothing written) | `run_decision(replay: "<decision id>", ledger?)`. From a shell: `smcx --doc <file>.dmdf.json decide --replay <decision id>… [--ledger F]` |
 
 ---
 
@@ -188,6 +192,57 @@ proposing a bar, and after changing a rule.
 
 ---
 
+## Running from the document
+
+`run_decision` makes a whole run: one request per group goes to the decision engine, the
+tables are applied, and ONE line is appended to the ledger. From a shell it is `smcx decide`.
+
+```
+run_decision {
+  "values":  { "message": "…", "order": "…", "amount": 12 },
+  "subject": "the charger", "by": "<who runs it>", "ledger": "runs.jsonl"
+}
+```
+
+```bash
+smcx --doc refund-desk.dmdf.json decide message=@message.txt order=@order.txt amount=12 \
+     --subject "the charger" --by <who> --ledger runs.jsonl
+```
+
+- **Before anything is sent** a run needs three things, and is refused in words without
+  them: a ledger (`ledger`, else the document's `rulings.ledger`), who runs it (`by`, else
+  `STATELOOM_AGENT_NAME`), and what answers: the engine's key in the environment variable
+  `binding.credentials` names, or an answers file. Every input a decision requires needs a
+  value, of the type the input declares.
+- **`dry: true`** (`--dry`) builds each request and shows its size. Nothing is sent and
+  nothing is written. Show it to the person before the first paid run of a model.
+- **`answers_file`** (`--answers <file>`) answers from a JSON file in place of the engine:
+  `{ "answers": { "<question>": … } }`. Nothing is sent. Use it to try a model.
+  `examples/refund-desk/` has a model and its answers file, all made up.
+- **Each input is bounded**: 64000 bytes for one input (`max_input_bytes`,
+  `--max-input-bytes`). An input over it stops the one request that carries it. The tables
+  that read its answers take their failure route, the line says why, and the run is marked
+  as an error (`smcx decide` ends with 3). The same happens when the engine fails. The run
+  never throws, and the line is still written: it is a decision that was made.
+- **The line** is in the format's own shape: `kind: "decision"`, `id`, `at`, `by`,
+  `subject`, `definition` (name, version, sha256 of the document), `inputs` (each input's
+  sha256 and length), `values` (only the inputs a table reads), `engine` (one entry per
+  request), `answers` as given, `outcomes`, `status`, `rule`. A text input is named by its
+  hash and never written. Keep the ledger out of a public repository all the same: `subject`
+  is your own words.
+- **A ruling is not written by this tool.** The person's decision is `awaiting_owner` on
+  the line, and whoever rules records it as before.
+
+**Replay one run.** `run_decision { "replay": "<decision id>" }`, or
+`smcx decide --replay <id>…`, takes the answers that run recorded through the document's
+tables again. No engine is asked and nothing is written. It says whether the outcome is the
+one recorded, by which rule, and whether the document is the one the run pinned. Use it
+before a new version of a document is used: write the version, replay the recorded runs
+through it, and read which ones decide differently (`smcx decide` then ends with 3).
+`replay_decision_ledger` does the same for every run of a ledger at once.
+
+---
+
 ## The request to the engine
 
 `decision_request` returns what the model would send, and sends nothing: `state` (the inputs
@@ -231,7 +286,9 @@ which it waits for the decision's event. Never put an engine call inside a guard
 
 ## What the loom never does
 
-- It never calls an engine.
+- It calls an engine in one place only, `run_decision` (`smcx decide`), and only when asked to.
+  A replay never does.
 - It never sets a bar. A person does, after reading the replay.
 - It never computes a ruling, and never edits a person's words.
-- It never completes a ledger: a field that is absent is reported, not filled.
+- It never completes a ledger: a field that is absent is reported, not filled. The one line
+  it writes is the line of a run it made, and it changes no line.
