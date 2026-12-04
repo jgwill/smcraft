@@ -145,7 +145,8 @@ The same server reads a **decision model** in a sibling `.dmdf.json`
 ([Spec 85 — DMDF](https://github.com/jgwill/smcraft/blob/main/rispecs/85-dmdf-decision-model.spec.md), proposed):
 what a decision engine is asked, the table that decides from its answers, and the person who
 rules. While one is active, `get_definition`, `load_definition`, `render_diagram` (mermaid, to
-`<name>.dmd.mmd`), `get_notes` and `set_notes` answer for it. None of these tools calls an engine.
+`<name>.dmd.mmd`), `get_notes` and `set_notes` answer for it. One tool calls an engine,
+`run_decision`. The others ask nothing.
 
 | Tool | What it does |
 |---|---|
@@ -153,6 +154,7 @@ rules. While one is active, `get_definition`, `load_definition`, `render_diagram
 | `decision_request` | The request the model makes of its engine, built from the document. Nothing is sent |
 | `simulate_decision` | One run from recorded answers: each table's outcome, the rule that decided it and what each rule read. A person's decision is `awaiting_owner` unless a ruling is given |
 | `replay_decision_ledger` | Every recorded run of a ledger replayed through the model, each compared with the outcome it recorded, and the rulings in force counted against `rulings.bar_after`. A line that lacks a field a table reads is named, not completed. `bars` tries other bar values on the same answers and changes nothing |
+| `run_decision` | One whole run from the document: each group of questions goes to the decision engine (its key is read from the environment variable the binding names), the tables are applied, and one line is appended to the ledger with the document's name, version and sha256 and each input's hash. `answers_file` answers from a file and `dry` only shows the requests: neither sends anything. An input over the engine's bound stops its one request, not the run. `replay` takes recorded runs by their decision ids through the tables again, with no engine asked and nothing written |
 
 ### The stage and the marks
 
