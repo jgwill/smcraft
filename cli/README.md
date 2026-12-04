@@ -47,6 +47,41 @@ smcx open --web http://localhost:4598        # open the web designer
 
 The legacy `SMCRAFT_*` twin of each environment variable is still honored.
 
+### Running a decision
+
+`smcx decide` runs a decision model (`.dmdf.json`,
+[Spec 85](https://github.com/jgwill/smcraft/blob/main/rispecs/85-dmdf-decision-model.spec.md))
+from its document: each group of questions goes to the decision engine, the document's tables
+are applied, and one line is appended to the ledger.
+
+```bash
+smcx --doc refund-desk.dmdf.json decide message=@message.txt order=@order.txt amount=12 \
+     --subject "the charger" --by me --ledger runs.jsonl      # asks the engine, writes one line
+smcx --doc refund-desk.dmdf.json decide … --answers answers.json   # a file answers; nothing is sent
+smcx --doc refund-desk.dmdf.json decide … --dry                    # each request and its size; nothing sent or written
+smcx --doc refund-desk.dmdf.json decide --replay rd-20261204051618268 --ledger runs.jsonl
+```
+
+| Option | Meaning |
+|---|---|
+| `name=value`, `name=@file`, `--value …` | An input's value, or a file's text. A `number` input is read as a number |
+| `--subject <text>` | What is decided, in a few words |
+| `--by <who>` | Who runs it (default `--name`, then `STATELOOM_AGENT_NAME`) |
+| `--ledger <path>` | The `.jsonl` the line is written to (default: the document's `rulings.ledger`) |
+| `--answers <file>` | Answer from a JSON file in place of the engine |
+| `--dry` | Show each request and its size. Nothing is sent or written |
+| `--model <model>` | The engine's model, in place of the document's binding |
+| `--max-input-bytes <n>` | The most one input may weigh (default 64000). An input over it stops its one request, not the run |
+| `--replay <id…>` | Take recorded runs through the document's tables again. No engine is asked, nothing is written |
+| `--json` | The whole record as JSON |
+
+The engine's key is read from the environment variable the document's `binding.credentials`
+names (`JEV_AI_API_KEY` or `TYPESAFE_API_KEY`). It is written nowhere. The line names the
+document by its name, version and sha256, and each input by its sha256 and length: only the
+inputs a table reads are kept as values. Exit 0: the run was made and written, or every replay
+gives what was recorded. Exit 1: nothing was run. Exit 3: the run was written and a request was
+not answered, or a replay differs.
+
 ### Rendering
 
 ```bash
