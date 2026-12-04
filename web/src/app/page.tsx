@@ -11,6 +11,7 @@ import CodePreview from "@/components/CodePreview";
 import DesignBridge from "@/components/DesignBridge";
 import UiScale from "@/components/UiScale";
 import { useDesignerStore } from "@/store/useDesignerStore";
+import DecisionWorkspace from "@/components/decision/DecisionWorkspace";
 import ErdWorkspace from "@/components/erd/ErdWorkspace";
 import SequenceWorkspace from "@/components/sequence/SequenceWorkspace";
 import SystemWorkspace from "@/components/system/SystemWorkspace";
@@ -57,10 +58,10 @@ function contextMenuPlacement(x: number, y: number): CSSProperties {
 }
 
 /**
- * The document's type is its extension (Specs 80–82, `docKindOfPath`): a
+ * The document's type is its extension (Specs 80–82 and 85, `docKindOfPath`): a
  * `.erdf.json` opens the ERD workspace, a `.sqdf.json` the sequence workspace,
- * a `.sysdf.json` the system map, anything else the state designer. Decided
- * before any of them mounts, so the state designer's store and bridge never see
+ * a `.sysdf.json` the system map, a `.dmdf.json` the decision workspace,
+ * anything else the state designer. Decided before any of them mounts, so the state designer's store and bridge never see
  * another kind: `?doc=` answers by its extension, and without it the serving
  * process names its default document.
  *
@@ -97,6 +98,8 @@ export default function Home() {
       <SequenceWorkspace key={key} />
     ) : kind === "system" ? (
       <SystemWorkspace key={key} />
+    ) : kind === "decision" ? (
+      <DecisionWorkspace key={key} />
     ) : (
       <MachineDesigner />
     );

@@ -408,6 +408,99 @@
   }
 }
 
+/* ─── Decision model canvas (Spec 85) ─────────────────────────────────────── */
+/* The same variables as the other boards. The kind of a decision's logic is
+   told by its border (set on the element: dashed, plain, heavy), never by a
+   colour, so a theme cannot make two kinds look alike. */
+
+.slc-dmd-decision--given { stroke: var(--slc-active); }
+.slc-dmd-decision--waits { stroke: var(--slc-exit); }
+/* Selection is the last word on the outline, as on the other boards. */
+.slc-dmd-decision.slc-node--selected { stroke: var(--slc-accent); }
+
+.slc-dmd-bar { fill: var(--slc-surface); stroke: var(--slc-node-stroke); stroke-width: 1; }
+.slc-dmd-bar.slc-node--selected { stroke: var(--slc-accent); stroke-width: 2.5; }
+
+.slc-dmd-side { fill: none; stroke: var(--slc-node-stroke); stroke-width: 1.2; pointer-events: none; }
+
+.slc-dmd-name {
+  fill: var(--slc-label);
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}
+
+.slc-dmd-text { fill: var(--slc-label); font-size: 12px; pointer-events: none; user-select: none; }
+.slc-dmd-line { fill: var(--slc-faint); font-size: 11px; font-style: italic; pointer-events: none; user-select: none; }
+.slc-dmd-bar-text { fill: var(--slc-muted); font-size: 11px; pointer-events: none; user-select: none; }
+.slc-dmd-bar-text--tried { fill: var(--slc-draw-source); font-weight: 600; }
+
+/* The role a box plays, at the right of its header: judgment, policy, a person rules. */
+.slc-dmd-role { fill: var(--slc-faint); font-size: 10px; letter-spacing: 0.02em; pointer-events: none; user-select: none; }
+
+.slc-dmd-note { font-size: 11px; font-weight: 600; pointer-events: none; user-select: none; }
+.slc-dmd-note--given { fill: var(--slc-active); }
+.slc-dmd-note--waits, .slc-dmd-note--failed { fill: var(--slc-exit); }
+.slc-dmd-note--idle { fill: var(--slc-faint); }
+
+.slc-dmd-rule { stroke: var(--slc-chip-stroke); stroke-width: 1; pointer-events: none; }
+
+/* A rule's row: the plate takes the pointer, so the whole row can be picked. */
+.slc-dmd-row { cursor: pointer; }
+.slc-dmd-row-plate { fill: transparent; stroke: none; }
+.slc-dmd-row:hover .slc-dmd-row-plate { fill: var(--slc-panel-hover); }
+.slc-dmd-row--decided .slc-dmd-row-plate { fill: var(--slc-active); fill-opacity: 0.16; }
+.slc-dmd-row--selected .slc-dmd-row-plate { stroke: var(--slc-accent); stroke-width: 1.5; }
+.slc-dmd-row--error .slc-dmd-row-plate { stroke: var(--slc-danger); stroke-width: 1.5; }
+
+.slc-dmd-row-label { fill: var(--slc-faint); font-size: 10px; pointer-events: none; user-select: none; }
+.slc-dmd-row-text { fill: var(--slc-label); font-size: 11px; pointer-events: none; user-select: none; }
+.slc-dmd-row-text--failure { font-style: italic; }
+.slc-dmd-row-then { fill: var(--slc-edge); font-size: 11px; font-weight: 500; pointer-events: none; user-select: none; }
+.slc-dmd-row--passed .slc-dmd-row-text, .slc-dmd-row--passed .slc-dmd-row-then { fill: var(--slc-faint); }
+.slc-dmd-row--decided .slc-dmd-row-label,
+.slc-dmd-row--decided .slc-dmd-row-text,
+.slc-dmd-row--decided .slc-dmd-row-then { fill: var(--slc-active); }
+.slc-dmd-row--decided .slc-dmd-row-then { font-weight: 700; }
+
+.slc-dmd-group { fill: var(--slc-composite-fill); stroke: var(--slc-chip-stroke); stroke-width: 1; stroke-dasharray: 2 4; }
+.slc-dmd-group--selected { stroke: var(--slc-accent); stroke-width: 2; }
+.slc-dmd-group--error { stroke: var(--slc-danger); }
+.slc-dmd-group-label { fill: var(--slc-faint); font-size: 11px; pointer-events: none; user-select: none; }
+
+.slc-dmd-edge { fill: none; stroke: var(--slc-edge); stroke-width: 1.3; pointer-events: none; }
+.slc-dmd-edge--knowledge, .slc-dmd-edge--authority { stroke-width: 1.2; stroke-dasharray: 2 4; }
+.slc-dmd-edge--bar { stroke: var(--slc-faint); stroke-width: 1; stroke-dasharray: 1 4; }
+.slc-dmd-edge--on { stroke: var(--slc-active); stroke-width: 2; }
+.slc-dmd-head { fill: var(--slc-edge); }
+.slc-dmd-head--on { fill: var(--slc-active); }
+.slc-dmd-dot { fill: var(--slc-surface); stroke: var(--slc-edge); stroke-width: 1.4; }
+
+/* The legend sits over a corner of the host's board, beside the canvas and not
+   inside its pane, so the variables it reads are declared again here. */
+.slc-dmd-legend {
+  --slc-node-fill: #0f172a;
+  --slc-node-stroke: #475569;
+  --slc-muted: #94a3b8;
+  --slc-panel-bg: rgb(17 24 39 / 0.9);
+  --slc-panel-border: #374151;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 9px;
+  border: 1px solid var(--slc-panel-border);
+  border-radius: 8px;
+  background: var(--slc-panel-bg);
+  color: var(--slc-muted);
+  font-size: 11px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.slc-dmd-legend-row { display: flex; align-items: center; gap: 7px; }
+.slc-dmd-legend-row svg { flex: none; }
+.slc-dmd-legend-box { fill: var(--slc-node-fill); stroke: var(--slc-node-stroke); }
+
 /* ─── Entity-relationship canvas (Spec 80) ────────────────────────────────── */
 /* Drawn with the same variables as the state board, so one theme skins both. */
 

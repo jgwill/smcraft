@@ -13,6 +13,10 @@ import {
   diagramFileName,
   renderAscii,
   renderMermaid,
+  renderMermaidDecisions,
+  renderSvgDecisions,
+  type DecisionModelDefinition,
+  type DmdRunMarks,
   type LayoutBox,
   type StateMachineDefinition,
 } from "@miadi/stateloom-protocol";
@@ -141,6 +145,60 @@ export async function renderDiagramToFile(
   }
 
   const text = renderDiagramText(def, { ...opts, format });
+  if (text === null) throw new Error(`Unknown diagram format: ${format}`);
+  writeFileSync(path, text.endsWith("\n") ? text : `${text}\n`, "utf8");
+  return { path, format, bytes: statSync(path).size };
+}
+
+/**
+ * A decision model's default output path: `<name>.dmd<ext>` beside the
+ * document, so the drawings of documents that share a basename (a machine, an
+ * ERD and a decision model of one system) never overwrite each other.
+ */
+export function defaultDecisionOutputPath(doc: string, format: DiagramFormat): string {
+  const base = resolve(doc).replace(/\.dmdf\.json$/i, "").replace(/\.json$/i, "");
+  return `${base}.dmd${EXTENSION[format]}`;
+}
+
+export interface RenderDecisionOptions extends Omit<RenderDiagramOptions, "positions"> {
+  /** Where the boxes are, as `decisionPositions` gives them. */
+  positions?: Record<string, LayoutBox>;
+  /** One run to draw on the model (`decisionRunMarks`). */
+  marks?: DmdRunMarks;
+}
+
+/**
+ * Render a decision model (Spec 85) as text. Null for `png`, which is not
+ * text, and for `ascii`, which a decision model does not have.
+ */
+export function renderDecisionText(def: DecisionModelDefinition, opts: RenderDecisionOptions = {}): string | null {
+  switch (opts.format ?? "svg") {
+    case "mermaid":
+      return renderMermaidDecisions(def);
+    case "svg":
+      return renderSvgDecisions(def, { theme: opts.theme, title: opts.title, positions: opts.positions, marks: opts.marks });
+    default:
+      return null;
+  }
+}
+
+/** Render a decision model and write it out, returning where it landed. */
+export async function renderDecisionToFile(def: DecisionModelDefinition, opts: RenderDecisionOptions = {}): Promise<RenderedDiagram> {
+  const format = opts.format ?? "svg";
+  if (format === "ascii") throw new Error("a decision model has no ascii drawing: use svg, png or mermaid");
+  const doc = opts.doc ?? "./decisions.dmdf.json";
+  const path = resolve(
+    opts.out ??
+      (opts.stamp
+        ? stampedOutputPath(doc, typeof def?.settings?.name === "string" ? def.settings.name : undefined, format, opts.at ?? new Date())
+        : defaultDecisionOutputPath(doc, format)),
+  );
+  if (format === "png") {
+    const svg = renderSvgDecisions(def, { theme: opts.theme, title: opts.title, positions: opts.positions, marks: opts.marks });
+    const raster = await svgToPng(svg, path, { scale: opts.scale });
+    return { path, format, bytes: statSync(path).size, backend: raster.backend, width: raster.width, height: raster.height };
+  }
+  const text = renderDecisionText(def, { ...opts, format });
   if (text === null) throw new Error(`Unknown diagram format: ${format}`);
   writeFileSync(path, text.endsWith("\n") ? text : `${text}\n`, "utf8");
   return { path, format, bytes: statSync(path).size };

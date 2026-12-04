@@ -69,7 +69,7 @@ asks).
 - `holdMs` how long the step stays during play when nothing is heard; default `stepHoldMs` (400 ms a word, 2.5–20 s).
 
 Element names are the focus names of Spec 82: `state:`, `event:`, `entity:`, `attribute:E.a`,
-`participant:`, `message:9`, `machine:`, `object:`.
+`participant:`, `message:9`, `machine:`, `object:`, and on a decision model (Spec 85) `input:`, `decision:`, `knowledge:`, `bar:`, `group:` and `rule:band.2` (a rule of a table, or `rule:band.failure`).
 
 ### A tour — `<name>.tour.json`
 

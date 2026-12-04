@@ -40,7 +40,7 @@ import { memberOfDoc, notifySystemChanged, stayJoined, useSystem, type LoadedSys
 /** What a member is called on a tab: its own name when it has one, else its file's. */
 export function memberTitle(system: LoadedSystem | null, member: string): string {
   const def = system?.members.find((m) => m.path === member)?.def as { settings?: { name?: string } } | null | undefined;
-  return def?.settings?.name || (member.split("/").pop() ?? member).replace(/\.(smdf|erdf|sqdf|sysdf)\.json$|\.json$/i, "");
+  return def?.settings?.name || (member.split("/").pop() ?? member).replace(/\.(smdf|erdf|sqdf|sysdf|dmdf)\.json$|\.json$/i, "");
 }
 
 const kindOf = (system: LoadedSystem | null, member: string): DocKind =>

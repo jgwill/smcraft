@@ -4,15 +4,15 @@
 
 **Engine (npm):** `@miadi/stateloom-engine` 0.4.4 — renamed from `smcraft`, which is deprecated on npm — parser, validator, runtime, SMDF interpreter, TypeScript codegen
 **Engine (PyPI):** `miadi-stateloom-engine` 0.2.1 — the Python twin, Python codegen, CLI `smcg`
-**Protocol:** `@miadi/stateloom-protocol` 0.1.16 — also carries the ERD, sequence and system formats (types, validators, links between drawings, the scenario replay and reconcile, layouts), and the stage: tours, marks, element boxes
+**Protocol:** `@miadi/stateloom-protocol` 0.1.17 — also carries the ERD, sequence and system formats (types, validators, links between drawings, the scenario replay and reconcile, layouts), and the stage: tours, marks, element boxes
 **Client:** `@miadi/stateloom-client` 0.1.4 — `emitView` / `on('view')`, `joinStage`, `emitStep` / `emitLoad` / `emitControl` / `emitContext` / `emitMarks`
 **Hub:** `@miadi/stateloom` 0.1.8 — bin `smcraft-bridge`; relays `view:show`, stage rooms and marks, `GET /stage/<name>`; a live step leaves the stage after `STATELOOM_STAGE_STEP_TTL_MS` (10 min)
 **React:** `@miadi/stateloom-react` 0.1.11 — `useStage`, `createTakeRecorder`, `createCompanionThread`, `replyTour`
-**Canvas:** `@miadi/stateloom-canvas` 0.1.10 — `<StateMachineCanvas>`, `<EntityRelationshipCanvas>` and `<SequenceCanvas>`, the design surfaces as mountable components; `<StageOverlay>`, `<StageCaption>`, the mark cards, `<CompanionDock>`, drawn icons
-**CLI:** `@miadi/stateloom-cli` 0.1.7 — bin `smcx`; `smcx stage`, `smcx marks`
-**MCP:** `@miadi/stateloom-mcp` 0.4.1 — bins `stateloom-mcp`, `smcraft-mcp`; 65 tools: 22 state-machine, 10 ERD, 14 sequence, 10 system, 9 stage
-**Skills:** `@miadi/stateloom-skills` 0.5.0 — bin `stateloom`
-**Designer:** `web/` — `"private": true`; its prebuilt standalone build ships as `@miadi/stateloom-web` 0.3.7, bin `stateloom-web`
+**Canvas:** `@miadi/stateloom-canvas` 0.1.11 — `<StateMachineCanvas>`, `<EntityRelationshipCanvas>` and `<SequenceCanvas>`, the design surfaces as mountable components; `<StageOverlay>`, `<StageCaption>`, the mark cards, `<CompanionDock>`, drawn icons
+**CLI:** `@miadi/stateloom-cli` 0.1.8 — bin `smcx`; `smcx stage`, `smcx marks`
+**MCP:** `@miadi/stateloom-mcp` 0.5.0 — bins `stateloom-mcp`, `smcraft-mcp`; 65 tools: 22 state-machine, 10 ERD, 14 sequence, 10 system, 9 stage
+**Skills:** `@miadi/stateloom-skills` 0.6.0 — bin `stateloom`
+**Designer:** `web/` — `"private": true`; its prebuilt standalone build ships as `@miadi/stateloom-web` 0.4.0, bin `stateloom-web`
 **Framework:** RISE 2.3.0 (Reverse-engineer → Intent-extract → Specify → Export). Since 2.3.0 a new specification is written with its drawings, listed by one `.sysdf.json`. The loom is where they are drawn and checked. Where this goes: <https://llms.jgwill.com/llms-rise-framework.txt> § Toward 3.0, jgwill/llms-txt#48, and the loom's part jgwill/smcraft#35
 **RISE Specs:** 70–84, and 85 (the decision model) proposed on jgwill/smcraft#33
 **Capabilities:** `.miadi/capabilities.jsonl`, read by `@medicine-wheel/developer-repository-mapping`; addresses `miadi-capability://jgwill/smcraft/<kind>/<name>`
@@ -114,7 +114,7 @@ smcraft/
 ├── ts/                    # npm: @miadi/stateloom-engine 0.4.4  (was smcraft)
 │   └── src/               # model.ts, parser.ts, runtime.ts, codegen.ts, index.ts,
 │                          # machine.ts — the SMDF interpreter (no codegen)
-├── bridge-protocol/       # npm: @miadi/stateloom-protocol 0.1.16
+├── bridge-protocol/       # npm: @miadi/stateloom-protocol 0.1.17
 │   └── src/               # definition, ops (PatchOp), apply, diff, seq, events (EV),
 │                          # tree, autoLayout, edgeRoutes, edgeLabels, glyphs, notes,
 │                          # exportName, env (envAlias), render/{mermaid,ascii},
@@ -127,19 +127,19 @@ smcraft/
 │   └── src/               # hub.ts (startBridge), docio.ts, watcher.ts, bin.js
 ├── bridge-react/          # npm: @miadi/stateloom-react 0.1.11
 │   └── src/               # session.ts, useSmcraftBridge.ts, autoLayout.ts, viewport.ts
-├── bridge-canvas/         # npm: @miadi/stateloom-canvas 0.1.10
+├── bridge-canvas/         # npm: @miadi/stateloom-canvas 0.1.11
 │   └── src/               # StateMachineCanvas.tsx, EntityRelationshipCanvas.tsx, SequenceCanvas.tsx,
 │                          # the stage overlay, captions and mark cards,
 │                          # drill.ts, theme.ts + styles.css — every colour a --slc-* var
-├── cli/                   # npm: @miadi/stateloom-cli 0.1.7 — bin smcx
+├── cli/                   # npm: @miadi/stateloom-cli 0.1.8 — bin smcx
 │   └── src/               # index.ts, docio.ts, mutate.ts, commands/, render/
-├── mcp/                   # npm: @miadi/stateloom-mcp 0.4.1 — 65 tools
+├── mcp/                   # npm: @miadi/stateloom-mcp 0.5.0 — 65 tools
 │   └── src/               # server.ts (22 state-machine tools, 1 resource, 1 prompt),
 │                          # erd.ts (10), sequence (14), system (10), stage (9), projectSwitch.ts
-├── skills-cli/            # npm: @miadi/stateloom-skills 0.5.0 — bin stateloom
+├── skills-cli/            # npm: @miadi/stateloom-skills 0.6.0 — bin stateloom
 ├── skills/                # the thirteen skill sources the CLI installs
 ├── web/                   # source PRIVATE — the designer app (Next.js)
-├── web-dist/              # npm: @miadi/stateloom-web 0.3.7 — web/'s prebuilt standalone build
+├── web-dist/              # npm: @miadi/stateloom-web 0.4.0 — web/'s prebuilt standalone build
 ├── docker/, Dockerfile    # jgwill/stateloom — the whole loom behind one port
 ├── scripts/live-loop.sh   # one absolute source of truth for the live loop
 ├── examples/              # machines, ERDs, sequences and systems (wave-count/, decision-gate/)
@@ -689,7 +689,7 @@ Generates the TypeScript equivalent of the Python output: state enum, base state
 
 Spec 77 is the contract; this section is what shipped.
 
-### 5.1 `@miadi/stateloom-protocol` 0.1.16
+### 5.1 `@miadi/stateloom-protocol` 0.1.17
 
 Zero runtime dependencies. Everything else in the loom depends on it, and it depends on nothing — which is why the same layout, the same edge routing and the same file names appear on every surface without any of them importing each other.
 
@@ -805,7 +805,7 @@ The drawing helpers are re-exported here rather than re-implemented: the designe
 
 `viewport.ts` carries the pan/zoom math — `Viewport`, `Box`, `Point`, `ScaleLimits`, and the transforms between screen and world space.
 
-### 5.5 `@miadi/stateloom-cli` 0.1.7 — `smcx`
+### 5.5 `@miadi/stateloom-cli` 0.1.8 — `smcx`
 
 ```bash
 npm i -g @miadi/stateloom-cli
@@ -831,7 +831,7 @@ Every mutation is **durable-first**: persist to disk, then emit to the hub. The 
 
 `render` reads the durable `.smdf.json` straight off disk: no hub, no browser, no agent needed. It prints the absolute path it wrote.
 
-### 5.6 `@miadi/stateloom-canvas` 0.1.10 — the boards as components
+### 5.6 `@miadi/stateloom-canvas` 0.1.11 — the boards as components
 
 ```typescript
 import { StateMachineCanvas } from "@miadi/stateloom-canvas";
@@ -847,7 +847,7 @@ lets the designer and forgewright render the same board from different state. Ev
 Peer dependency `react ^19`. Depends on `stateloom-protocol` for layout, edge routing and label
 placement, so a canvas and a `smcx render` of the same document agree on where the boxes are.
 
-### 5.7 `@miadi/stateloom-mcp` 0.4.1 — see §6
+### 5.7 `@miadi/stateloom-mcp` 0.5.0 — see §6
 
 The MCP server is a bridge client like any other. It depends on `stateloom-cli` (for the render path), `stateloom-client` and `stateloom-protocol`.
 
@@ -987,7 +987,7 @@ The active document's type is its extension. `set_project_file` takes a `.smdf.j
 
 ## 7. Agent Skills
 
-`@miadi/stateloom-skills` 0.5.0, bin `stateloom` (alias `stateloom-skills`).
+`@miadi/stateloom-skills` 0.6.0, bin `stateloom` (alias `stateloom-skills`).
 
 ```bash
 npx -y @miadi/stateloom-skills skills list

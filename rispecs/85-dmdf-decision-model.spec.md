@@ -7,7 +7,7 @@
 **Version**: 0.3
 **Where this file is read**: on `main` too, from 2026-11-28, so the specification is indexed and cited with specs 70 to 84 while it is proposed. The implementation, the first documents and the `stateloom-decision` skill it names are on branch `rispec/85-dmdf-decision-model` (jgwill/smcraft#33) and reach `main` only when that pull request merges.
 **Status**: proposed, with a first working version of what 0.2 specified. Its name, its extension, the questions at the end and every bar's value belong to Guillaume (Episode 121's format circle, Episode 564). It is not merged before he answers them.
-**Implementation**: `bridge-protocol/src/decision/` (types, the rule language, validation, typed answers, the evaluator, the engine request, the ledger replay), `bridge-protocol/src/render/mermaidDecisions.ts`, `bridge-protocol/src/system/` (membership and D008), `mcp/src/decision.ts` (the tools). The canvas does not draw a decision model yet. What 0.3 adds (triggers and routes, counting per category, the decision instance and its review) is specified and not implemented. `examples/advance-gate/replay-0.3.mjs` replays Episode 564's ledger through the protocol's evaluator and counts it as 0.3 says, so the difference is measured before anything is built.
+**Implementation**: `bridge-protocol/src/decision/` (types, the rule language, validation, typed answers, the evaluator, the engine request, the ledger replay), `bridge-protocol/src/render/mermaidDecisions.ts`, `bridge-protocol/src/decision/layout.ts`, `scene.ts` and `runMarks.ts` with `bridge-protocol/src/render/svgDecisions.ts` (the drawing every surface shares), `bridge-canvas/src/DecisionCanvas.tsx` and `web/src/components/decision/DecisionWorkspace.tsx` (the designer), `cli/src/render/` (`smcx render`), `bridge-protocol/src/system/` (membership and D008), `mcp/src/decision.ts` (the tools). The designer draws a decision model, and a tour, a spotlight and a mark work on it. It does not change the document yet. What 0.3 adds (triggers and routes, counting per category, the decision instance and its review) is specified and not implemented. `examples/advance-gate/replay-0.3.mjs` replays Episode 564's ledger through the protocol's evaluator and counts it as 0.3 says, so the difference is measured before anything is built.
 **First documents**: `examples/advance-gate/advance-gate.dmdf.json`, which is Episode 564's advance gate written to this version, with its ledger of 2026-11-14. The first drawing, written by hand to version 0.1, is kept beside it as `advance-gate.draft-0.1.dmdf.json`.
 **Origin**: jgwill/smcraft#32. Guillaume, 2026-11-14: "I was really thinking about upgrading the factory to support a fourth new type of diagram, which is a decision model that is based on try to represent what you try to do when you use that decision engine to help you choose. So I would have a representation about the decision model ... I'm pretty sure there is a diagram type that enable us to actually represent decisions." Grounded in `miadi-foundation:decision-modelling-notations` (held by Episode 564). Version 0.2 takes what fits from a research report Guillaume sent the Factory on 2026-11-18 and from the Factory's assessment of it (both in Episode 564, `decision-diagram-report-261118/`). Version 0.3 adds what Episode 564 holds as of 2026-11-28 (the gate in live use, its ledger, a second document) and Guillaume's requirement that when a decision is questioned, he and the session that made it can stand in front of the decision diagram together and review how the decision actually happened. A research pass Guillaume commissioned on 2026-11-28, on how multi-agent systems reach decisions with their human, was written for a discussion. It is background here, and a section that draws on it says so.
 
@@ -387,7 +387,33 @@ The ledger is not changed by either reading.
 
 ## Rendering — `renderMermaidDecisions(def)`
 
-A Mermaid `flowchart BT`: an input is a stadium, a decision a rectangle with its logic under its name, a `model` a subroutine box, a `source` or `authority` an asymmetric box. Information is a solid arrow, knowledge a dotted arrow, authority a dotted line ending in a circle. The three kinds of logic are told apart by their border as well as their words, never by colour: a question is dashed, a table plain, a person's decision heavy. A group the document writes is a box around its questions, and never an arrow. `render_diagram` writes it as `<name>.dmd.mmd`. Under 0.3 a trigger shows its category under its name and a rule its route, and an instance is drawn on the diagram of its pinned version with its path marked (Reviewing a decision). Neither is implemented.
+A Mermaid `flowchart BT`: an input is a stadium, a decision a rectangle with its logic under its name, a `model` a subroutine box, a `source` or `authority` an asymmetric box. Information is a solid arrow, knowledge a dotted arrow, authority a dotted line ending in a circle. The three kinds of logic are told apart by their border as well as their words, never by colour: a question is dashed, a table plain, a person's decision heavy. A group the document writes is a box around its questions, and never an arrow. `render_diagram` writes it as `<name>.dmd.mmd`, and that format stays its default for a decision model. Under 0.3 a trigger shows its category under its name and a rule its route, and an instance is drawn on the diagram of its pinned version with its path marked (Reviewing a decision). Neither is implemented.
+
+## The drawing — `decisionScene(def, positions?)`
+
+One scene is computed from the document and read by every surface that draws it: the designer's canvas (`DecisionCanvas`), the stage's layer, and the still image (`renderSvgDecisions`, which `smcx --doc <file>.dmdf.json render` and `render_diagram` write as `<name>.dmd.svg` or `<name>.dmd.png`). What a person sees on the board is what the file shows.
+
+It is DMN's decision requirements diagram, read from the bottom up. Inputs are stadiums in the lowest row. A decision is a rectangle above everything it requires, with its logic under its name and a table's rules as rows, each with where it leads. A `model` is a box with a bar down each side, and a `source` or an `authority` a notched box, in a column at the right. A bar is a chip in a column at the left, joined by a fine dotted line to each table whose rules read it. Information is a solid arrow that goes up and passes beside any box in its way. Knowledge is a dotted line in a lane of its own above the decision. Authority is the same line ending in a circle. A group the document writes is a dashed frame labelled `<name>: one request to the engine`.
+
+**Three roles, told apart.** A reader sees which elements are judgment, which are policy and where a person rules. Each decision carries its role word at the right of its header: `judgment` (a question the engine answers), `policy` (a table, which code applies by rule, with the bars it reads) or `a person rules`. The border says the same without colour: dashed, plain, heavy. The canvas shows a legend with the three, the still image prints it, and the designer's panel lists the elements under those three headings. When a run is drawn, the right of the header says what the decision gave instead, and the border and the legend still tell the role.
+
+**Focus names.** Every element answers to one name, `<kind>:<name>`, which is its key in the layout, its selection on the canvas, the `data-focus` of its shape, and what a step, a spotlight and a mark of Spec 83 name:
+
+| Element | Focus name |
+|---------|------------|
+| An input | `input:action` |
+| A decision (a question, a table, a person's) | `decision:band` |
+| A knowledge | `knowledge:JevStudy` |
+| A bar | `bar:owner_at` |
+| A group the document writes | `group:gate` |
+| A rule of a table, numbered from 1 | `rule:band.2` |
+| A table's failure route | `rule:band.failure` |
+
+`decisionElementBoxes(def, positions)` gives the box of each, a rule's box being its row inside its table. `decisionFocusNames(def)` lists them.
+
+**One run on the drawing.** `decisionRunMarks(def, run)` turns a `DecisionRun` into marks keyed by those names: what each decision gave, the rule that decided, the rules tried before it, the lines the deciding rule read, and a bar tried at another value. A person's decision with no ruling is marked as waiting, never as given. `renderSvgDecisions(def, { marks })` and the canvas's `marks` draw them.
+
+**Positions.** The layout is computed (`decisionAutoLayout`). A person's dragged arrangement is the viewer's own and is kept in the browser, never in the document.
 
 ## In a system (Spec 82)
 
@@ -467,7 +493,8 @@ A 0.2 document is read, drawn and run under 0.3 as it is. It declares no trigger
 ## Not in this version
 
 - A provider adapter, and any call to an engine
-- A canvas for a decision model: the designer shows a notice for a `.dmdf.json`
+- Changing a decision model from its drawing: the designer reads it and does not write it
+- A run chosen and drawn in the designer: the marks exist in the protocol, the canvas component and the still image, and the designer has no control for them yet
 - The build tools of 0.1 (a model is loaded whole)
 - A tool that sets a bar
 - A scenario (SQDF) that invokes a decision, and a system replay through decisions

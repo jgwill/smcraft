@@ -17,6 +17,19 @@ test("an element is named as the board shows it", () => {
   assert.equal(elementName("plain"), "plain");
 });
 
+test("a decision model's elements are named as its drawing shows them", () => {
+  assert.equal(elementName("decision:band"), "band");
+  assert.equal(elementName("input:action"), "action");
+  assert.equal(elementName("knowledge:JevStudy"), "JevStudy");
+  assert.equal(elementName("bar:owner_at"), "owner_at");
+  assert.equal(elementName("group:gate"), "gate");
+  assert.equal(elementName("rule:band.2"), "rule 2 of band");
+  assert.equal(elementName("rule:band.failure"), "the failure route of band");
+  // A decision's own name may hold a dot: the rule is what follows the last one.
+  assert.equal(elementName("rule:gate.v2.3"), "rule 3 of gate.v2");
+  assert.equal(drawingName("/e/diagrams/read-gate.dmdf.json"), "read-gate");
+});
+
 test("what a mark points at: its names, an entity's attributes left to the entity", () => {
   assert.deepEqual(markedNames(["entity:Screenwalk", "attribute:Screenwalk.state", "attribute:Review.id"]), ["Screenwalk", "id in Review"]);
   assert.equal(namesText(["A"]), "A");

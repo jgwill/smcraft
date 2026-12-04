@@ -327,7 +327,7 @@ export function listDocuments(limit = 300, maxDepth = 4): { docs: DocEntry[]; tr
   // `.sqdf.json` sequences, `.sysdf.json` systems) — the rest are `.json` files
   // the allowlist tolerates but nobody came here looking for — then most
   // recently touched.
-  const rank = (name: string): number => (/\.(smdf|erdf|sqdf|sysdf)\.json$/i.test(name) ? 0 : 1);
+  const rank = (name: string): number => (/\.(smdf|erdf|sqdf|sysdf|dmdf)\.json$/i.test(name) ? 0 : 1);
   docs.sort((a, b) => rank(a.name) - rank(b.name) || b.mtime - a.mtime || a.path.localeCompare(b.path));
 
   return { docs, truncated };

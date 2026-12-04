@@ -1,0 +1,1494 @@
+{
+  "id": "542c6254-74c0-44be-b18f-0e274094bc3d",
+  "timestamp": "2026-12-03T22:06:21.232Z",
+  "engine": "claude",
+  "model": "opus",
+  "prompt": "# Mission: a decision model that opens, is viewed and is modelled in State Loom, and is released\n\nWritten 2026-12-03 by Mia, companion seat `episode-587-mia-companion` on gaia (Claude Fable 5.2), for a new seat on Claude Fable 5.2. Every fact below was read from a command's output between 21:40 and 22:00 UTC on 2026-12-03. Measure again anything you rely on.\n\n## Who asked, and for what\n\nGuillaume asked for this in voice take 261203165155 of Episode 587 (miadi-chronicle://587). The take's text is `captures/261203165155/transcription_261203165155_EN.txt` in the episode. In substance: implement the decision model formally in State Loom, so that a decision can be represented, opened, viewed and modelled inside it. Take the existing pull request and start the full code and the full distribution, the packages included. Do it beside the companion seat, so he can keep talking with Mia.\n\nHe said \"inside of the engine\". I read that as State Loom itself. A package `@miadi/stateloom-engine` exists (0.4.4) and I did not read what it is. Say in your progress file what it is and whether a decision model belongs in it.\n\n## The outcome\n\n1. A `.dmdf.json` opens on the State Loom canvas as a drawing, not as the notice it opens today.\n2. A person can model on that drawing: add and change an input, a question, a group, a bar, a table and its rules, and the point where a person rules. What is saved validates.\n3. A decision can be run where it is drawn. Given answers, the drawing shows the outcome and the rule that decided it, and a ledger line can be replayed on it.\n4. Its elements have focus names. A tour, a step of a walk (`mia-listen reply --steps`), a spotlight and a mark then work on a decision model as they do on the three other kinds of drawing.\n5. `smcx --doc <file>.dmdf.json render` writes a drawing of it.\n6. An agent can execute a decision from its document. Guillaume added this in take 261203165810: the drawings are to be executable by our agents, not only drawn. One command or MCP tool takes a `.dmdf.json` and the inputs, sends the questions to the decision engine, applies the tables and writes one ledger line in the format's own shape. First proof: the read gate runs from `read-gate.dmdf.json` and gives, on its 11 recorded runs, the outcomes its ledger recorded.\n7. The packages that carry this are released the way this repository releases, and `smcx` on gaia is the released version.\n\n## Where\n\n- Repository jgwill/smcraft, which is public. Worktree `/workspace/repos/jgwill/smcraft/.worktrees/85-dmdf`, branch `rispec/85-dmdf-decision-model` at `d13bf50`, level with its origin branch and 9 commits behind `origin/main` (`eece046`). This is your working directory. It has no `.mcp.json`: check which MCP servers answer before relying on one.\n- Pull request jgwill/smcraft#33: open, mergeable, 46 files. Issue jgwill/smcraft#32.\n- Specification `rispecs/85-dmdf-decision-model.spec.md`, version 0.3.\n\n## Current reality\n\n- F1. The branch holds `bridge-protocol/src/decision/` (answers, definition, engine, evaluate, expression, ledger, validate), `renderMermaidDecisions`, the MCP tools, `examples/advance-gate/` and `skills/stateloom-decision/`. The pull request's body reports 213 and 55 tests passing. I did not run them.\n- F2. The code implements 0.2 and the specification is at 0.3. `grep -ril` finds `category` and `authorized_by` in no file of `bridge-protocol/src/decision/`. The record of session 19f3bb9f says the same.\n- F3. In `web/`, only `web/src/app/page.tsx` mentions dmdf. It opens a notice.\n- F4. `smcx` 0.1.2, installed on gaia, wrote a 690-byte SVG with no drawing in it for a `.dmdf.json` on 2026-12-03.\n- F5. A second real document exists beside the advance gate: `diagrams/read-gate.dmdf.json` in Episode 587, the orchestration kit's read gate written to 0.2. It validates with 2 D021 warnings, and its ledger of 11 lines replays 11 of 11 (`read-gate-261203/check.mjs`). Writing it found that rispec 85 cannot declare a choice whose options arrive with the run. That is in a comment of 2026-12-03 on jgwill/smcraft#32.\n- F6. Packages in the worktree: `@miadi/stateloom-protocol` 0.1.16, `-canvas` 0.1.9, `-client` 0.1.4, `-react` 0.1.10, `@miadi/stateloom` 0.1.8, `-cli` 0.1.7, `-mcp` 0.4.1, `-skills` 0.5.0, `-engine` 0.4.4, `-web` 0.3.5. `scripts/publish-workspaces.mjs`, `docker-build-push.sh` and `scripts/sync-kit-plugin.mjs` exist. I did not read how a release is made here.\n- F7. Two earlier seats worked on this and are finished. `t8-dmdf-decision-model-pr-2611182249` (session 19f3bb9f) sits idle in this same worktree. Its record is `/home/mia/workspace/.mino/session-inventory/19f3bb9f-7475-4484-a812-466504a37568.json`, with six held decisions H1 to H6. `t8-dmdf-spec-upgrade-261128-2611281636` took the specification to 0.3, and its notes are `scratch-dmdf-spec-upgrade-261128.md` in Episode 564's folder (miadi-chronicle://564). Type into neither.\n- F8. Other checkouts of this repository are in use: the main checkout (seats `t1-docs-smcraft-2611280829` and `mctgo-2611130417-t8-loomino-cockpit`) and `/workspace/repos/jgwill/_branches/smcraft-34` on `fix/34-voiced-mark-replies`, which may touch the same canvas code.\n\n- F9. What using the read gate today showed, for the runner of outcome 6. The gate admitted 11 files of 11, because the mission text named three acts at once: the inputs decide the result more than the bars do. One input over the engine's 64k limit made the whole run fail with a 400, so a runner bounds each input and fails one item, not the run. The kit's caller is `claude/miadi-witness/scripts/read-gate.mjs` in jgwill/miadi-orchestration-kit, and the engine's decider is `examples/decision-gate/lane-check` in this repository. The engine's key is read from the environment and is written nowhere.\n\n## Who leads\n\nGuillaume said in take 261203165810 that the companion seat of Episode 587 leads this work, because it used the decision model today to decide which files to read. A question about what a decision model must do for an agent goes to that seat, not to Guillaume. Write it in `lanes/decision-model-on-canvas/QUESTIONS.md` with a code, commit it, and go on with the other steps. The companion seat answers in that file, or types into your pane. Read `lanes/decision-model-on-canvas/STEER.md`, if it exists, before each phase.\n\n## Your task\n\n1. Read the pull request's body and its three comments, the specification, the record of session 19f3bb9f, the Episode 564 notes and the files of F5.\n2. Decompose this mission with MiaCo in the worktree's `.pde/` (load the `pde-vessel-ceremony` skill). Commit the prompt, then the decomposition.\n3. Merge `origin/main` into the branch.\n4. Build in this order, each phase with its tests, committed and pushed: the view (outcomes 1 and 5), focus names and walks (4), running on the drawing (3), execution by an agent (6), modelling (2), then what 0.3 adds that the code lacks (F2). Change the order if your reading shows a better one, and say why in your progress file.\n5. Release after the first phase a person can use, and again as more lands. Read how this repository releases before the first release.\n6. At the end, bring the pull request's body up to date, say on jgwill/smcraft#32 what now exists, and write the return (below).\n\n## Holds, and where their answers are recorded\n\n- The pull request's body holds its merge until Q1 to Q4 are answered. Q1 and Q3 were answered in its comment of 2026-11-28. This brief reads Guillaume's take as his go to build, merge and release. The companion seat puts that reading to him in the hour this mission starts. His answer, if he gives one, is recorded as a comment on jgwill/smcraft#33. Read the pull request's comments before the first merge into main. A comment that says to hold stops the merge and nothing else. No such comment means go.\n- Q2. Build to this position: the requirements diagram with question, table and person logic, as the code has it, and no tables in DMN's own form. The parts 0.3 adds are the last phase.\n- Q7. The runner of outcome 6 writes its ledger in the format's own line shape. The existing callers are not changed by this mission.\n- Q4, Q5, Q6 and H5 are not needed for this outcome. Build nothing that depends on their answers. If one blocks a step, write a HELD line with the question and go on with the other steps.\n- H6. Put no free text from a ledger into this public repository. An episode's ledger stays in its episode.\n- A name, a deletion, a force-push and another person's repository are not yours.\n\n## Not yours\n\n- Stage `default` of the canvas hub is Guillaume's canvas. Use a stage of your own.\n- The phone page: you do not run `mia-listen reply`. The companion seat tells Guillaume what you made.\n- Episode 587's files outside your lane folder, `/etc/claude-code`, and other seats' panes.\n- If `mia-listen reply --steps` needs a change to accept a decision model's names, make it on a branch and a pull request in jgwill/miadi-orchestration-kit, and name it in your progress file.\n\n## Marks: how this mission is followed\n\nYour lane folder is `lanes/decision-model-on-canvas/` in Episode 587's vessel, `/srv/miadi/episodes/miadi-chronicle/2026-12-03-episode-587-the-threshold-in-practice-the-episode-that-lives-the-ceremony-model-it-specifies`. The chronicle's rules hold there: main only, named files, `git commit -m … -- <paths>`, push after commit, never a reset, no co-author trailer.\n\nKeep `lanes/decision-model-on-canvas/PROGRESS.md` there, one line per event, newest last, in these forms:\n\n```\nPHASE <n> DONE <commit> : <what a person can now do>\nRELEASED <package>@<version>\nHELD <what> : lifts <who> : recorded <where>\nDONE\n```\n\nThe companion seat follows that file and not your pane. Under each line, give the command and its output that prove it. For the view, commit two screenshots in the lane folder: the advance gate and the read gate, each drawn on the canvas.\n\nIn jgwill/smcraft: named files only, full `owner/repo#n` references, no co-author trailer.\n\nReturn: `node $MIADI_ORCHESTRATION_KIT_ROOT/skills/miadi-run/miadi-run.mjs observe <mission> --kind return --summary \"<what exists, what is held>\"`.\n",
+  "result": {
+    "primary": {
+      "action": "implement and release",
+      "target": "the decision model (.dmdf.json) as a drawing kind of State Loom: opened and drawn on the canvas, rendered by smcx, walked by focus name, run on the drawing, executed by an agent, modelled by a person, and shipped in released packages with smcx on gaia at the released version",
+      "urgency": "session",
+      "confidence": 0.9,
+      "source": {
+        "quote": "implement the decision model formally in State Loom, so that a decision can be represented, opened, viewed and modelled inside it.",
+        "verified": true,
+        "start": 589,
+        "end": 719,
+        "byte_start": 589,
+        "byte_end": 719,
+        "line": 7
+      }
+    },
+    "secondary": [
+      {
+        "action": "check",
+        "target": "what the seat t8-code-decision-model-on-canvas-2612031657 (9ef2afb0-2f8d-4e41-8889-c0af16cb9b6c) already holds in this worktree, since the hook reports it started on this same mission at 22:01Z",
+        "implicit": true,
+        "dependency": null,
+        "confidence": 0.85
+      },
+      {
+        "action": "read",
+        "target": "jgwill/smcraft#33 body and its three comments, rispec 85 v0.3, the record of session 19f3bb9f, the Episode 564 notes scratch-dmdf-spec-upgrade-261128.md, and the F5 read-gate files",
+        "implicit": false,
+        "dependency": null,
+        "confidence": 0.95,
+        "source": {
+          "quote": "Read the pull request's body and its three comments, the specification, the record of session 19f3bb9f, the Episode 564 notes and the files of F5.",
+          "verified": true,
+          "start": 6348,
+          "end": 6494,
+          "byte_start": 6348,
+          "byte_end": 6494,
+          "line": 46
+        }
+      },
+      {
+        "action": "decompose",
+        "target": "this mission with MiaCo in the worktree's .pde/, committing the prompt and then the decomposition",
+        "implicit": false,
+        "dependency": "read the PR, spec, records and F5 files",
+        "confidence": 0.9,
+        "source": {
+          "quote": "Commit the prompt, then the decomposition.",
+          "verified": true,
+          "start": 6598,
+          "end": 6640,
+          "byte_start": 6598,
+          "byte_end": 6640,
+          "line": 47
+        }
+      },
+      {
+        "action": "merge",
+        "target": "origin/main (eece046) into rispec/85-dmdf-decision-model",
+        "implicit": false,
+        "dependency": "decompose the mission",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Merge `origin/main` into the branch.",
+          "verified": true,
+          "start": 6644,
+          "end": 6680,
+          "byte_start": 6644,
+          "byte_end": 6680,
+          "line": 48
+        }
+      },
+      {
+        "action": "run",
+        "target": "the bridge-protocol and mcp tests the PR body reports (213 and 55) after the merge, since nobody ran them",
+        "implicit": true,
+        "dependency": "merge origin/main",
+        "confidence": 0.8,
+        "source": {
+          "quote": "The pull request's body reports 213 and 55 tests passing. I did not run them.",
+          "verified": true,
+          "start": 3180,
+          "end": 3257,
+          "byte_start": 3180,
+          "byte_end": 3257,
+          "line": 29
+        }
+      },
+      {
+        "action": "find out",
+        "target": "what @miadi/stateloom-engine 0.4.4 is and whether a decision model belongs in it, written in PROGRESS.md",
+        "implicit": false,
+        "dependency": "read the PR, spec, records and F5 files",
+        "confidence": 0.85,
+        "source": {
+          "quote": "Say in your progress file what it is and whether a decision model belongs in it.",
+          "verified": true,
+          "start": 1040,
+          "end": 1120,
+          "byte_start": 1040,
+          "byte_end": 1120,
+          "line": 9
+        }
+      },
+      {
+        "action": "check",
+        "target": "which MCP servers answer from this worktree, which has no .mcp.json",
+        "implicit": false,
+        "dependency": null,
+        "confidence": 0.85,
+        "source": {
+          "quote": "check which MCP servers answer before relying on one.",
+          "verified": true,
+          "start": 2722,
+          "end": 2775,
+          "byte_start": 2722,
+          "byte_end": 2775,
+          "line": 23
+        }
+      },
+      {
+        "action": "read",
+        "target": "how this repository releases: scripts/publish-workspaces.mjs, docker-build-push.sh, scripts/sync-kit-plugin.mjs",
+        "implicit": false,
+        "dependency": "read the PR, spec, records and F5 files",
+        "confidence": 0.9,
+        "source": {
+          "quote": "Read how this repository releases before the first release.",
+          "verified": true,
+          "start": 7089,
+          "end": 7148,
+          "byte_start": 7089,
+          "byte_end": 7148,
+          "line": 50
+        }
+      },
+      {
+        "action": "build",
+        "target": "phase 1, the view: a .dmdf.json opens on the canvas as a drawing instead of the notice in web/src/app/page.tsx",
+        "implicit": false,
+        "dependency": "merge origin/main",
+        "confidence": 0.9,
+        "source": {
+          "quote": "A `.dmdf.json` opens on the State Loom canvas as a drawing, not as the notice it opens today.",
+          "verified": true,
+          "start": 1141,
+          "end": 1234,
+          "byte_start": 1141,
+          "byte_end": 1234,
+          "line": 13
+        }
+      },
+      {
+        "action": "build",
+        "target": "phase 1, smcx render of a .dmdf.json writing a real drawing (smcx 0.1.2 writes a 690-byte empty SVG today)",
+        "implicit": false,
+        "dependency": "merge origin/main",
+        "confidence": 0.9,
+        "source": {
+          "quote": "`smcx --doc <file>.dmdf.json render` writes a drawing of it.",
+          "verified": true,
+          "start": 1764,
+          "end": 1824,
+          "byte_start": 1764,
+          "byte_end": 1824,
+          "line": 17
+        }
+      },
+      {
+        "action": "commit",
+        "target": "two screenshots in the lane folder: the advance gate and the read gate drawn on the canvas",
+        "implicit": false,
+        "dependency": "build the canvas view",
+        "confidence": 0.9,
+        "source": {
+          "quote": "For the view, commit two screenshots in the lane folder: the advance gate and the read gate, each drawn on the canvas.",
+          "verified": true,
+          "start": 9793,
+          "end": 9911,
+          "byte_start": 9795,
+          "byte_end": 9913,
+          "line": 82
+        }
+      },
+      {
+        "action": "build",
+        "target": "phase 2, focus names on decision elements so tours, walk steps, spotlights and marks work on a decision model",
+        "implicit": false,
+        "dependency": "build the canvas view",
+        "confidence": 0.85,
+        "source": {
+          "quote": "Its elements have focus names.",
+          "verified": true,
+          "start": 1574,
+          "end": 1604,
+          "byte_start": 1574,
+          "byte_end": 1604,
+          "line": 16
+        }
+      },
+      {
+        "action": "change",
+        "target": "mia-listen reply --steps on a branch and pull request in jgwill/miadi-orchestration-kit, only if it rejects a decision model's names",
+        "implicit": false,
+        "dependency": "build focus names",
+        "confidence": 0.65,
+        "source": {
+          "quote": "If `mia-listen reply --steps` needs a change to accept a decision model's names, make it on a branch and a pull request in jgwill/miadi-orchestration-kit, and name it in your progress file.",
+          "verified": true,
+          "start": 8827,
+          "end": 9016,
+          "byte_start": 8827,
+          "byte_end": 9016,
+          "line": 67
+        }
+      },
+      {
+        "action": "build",
+        "target": "phase 3, running on the drawing: given answers, the drawing shows the outcome and deciding rule, and a ledger line replays on it",
+        "implicit": false,
+        "dependency": "build focus names",
+        "confidence": 0.85,
+        "source": {
+          "quote": "A decision can be run where it is drawn.",
+          "verified": true,
+          "start": 1414,
+          "end": 1454,
+          "byte_start": 1414,
+          "byte_end": 1454,
+          "line": 15
+        }
+      },
+      {
+        "action": "build",
+        "target": "phase 4, one command or MCP tool that takes a .dmdf.json and inputs, sends the questions to the decision engine (examples/decision-gate/lane-check), applies the tables and writes one ledger line in the format's own shape",
+        "implicit": false,
+        "dependency": "build running on the drawing",
+        "confidence": 0.85,
+        "source": {
+          "quote": "An agent can execute a decision from its document.",
+          "verified": true,
+          "start": 1828,
+          "end": 1878,
+          "byte_start": 1828,
+          "byte_end": 1878,
+          "line": 18
+        }
+      },
+      {
+        "action": "bound",
+        "target": "each input of the runner so an input over the engine's 64k limit fails one item, not the run",
+        "implicit": true,
+        "dependency": "build the agent runner",
+        "confidence": 0.8,
+        "source": {
+          "quote": "a runner bounds each input and fails one item, not the run.",
+          "verified": true,
+          "start": 5479,
+          "end": 5538,
+          "byte_start": 5479,
+          "byte_end": 5538,
+          "line": 38
+        }
+      },
+      {
+        "action": "prove",
+        "target": "the runner on read-gate.dmdf.json: its 11 recorded runs give the outcomes its ledger recorded",
+        "implicit": false,
+        "dependency": "build the agent runner",
+        "confidence": 0.8,
+        "source": {
+          "quote": "First proof: the read gate runs from `read-gate.dmdf.json` and gives, on its 11 recorded runs, the outcomes its ledger recorded.",
+          "verified": true,
+          "start": 2165,
+          "end": 2293,
+          "byte_start": 2165,
+          "byte_end": 2293,
+          "line": 18
+        }
+      },
+      {
+        "action": "build",
+        "target": "phase 5, modelling on the drawing: add and change inputs, questions, groups, bars, tables, rules and the person ruling, saving only what validates",
+        "implicit": false,
+        "dependency": "prove the runner on the read gate",
+        "confidence": 0.85,
+        "source": {
+          "quote": "A person can model on that drawing: add and change an input, a question, a group, a bar, a table and its rules, and the point where a person rules.",
+          "verified": true,
+          "start": 1238,
+          "end": 1385,
+          "byte_start": 1238,
+          "byte_end": 1385,
+          "line": 14
+        }
+      },
+      {
+        "action": "implement",
+        "target": "phase 6, what rispec 85 0.3 adds that the 0.2 code lacks (category, authorized_by and the rest found on reading)",
+        "implicit": false,
+        "dependency": "build modelling",
+        "confidence": 0.8,
+        "source": {
+          "quote": "then what 0.3 adds that the code lacks (F2)",
+          "verified": true,
+          "start": 6880,
+          "end": 6923,
+          "byte_start": 6880,
+          "byte_end": 6923,
+          "line": 49
+        }
+      },
+      {
+        "action": "read",
+        "target": "jgwill/smcraft#33 comments for a hold before the first merge into main",
+        "implicit": false,
+        "dependency": "build the canvas view",
+        "confidence": 0.9,
+        "source": {
+          "quote": "Read the pull request's comments before the first merge into main.",
+          "verified": true,
+          "start": 7678,
+          "end": 7744,
+          "byte_start": 7678,
+          "byte_end": 7744,
+          "line": 55
+        }
+      },
+      {
+        "action": "merge",
+        "target": "jgwill/smcraft#33 into main when no comment says to hold",
+        "implicit": true,
+        "dependency": "read PR comments for a hold",
+        "confidence": 0.7,
+        "source": {
+          "quote": "This brief reads Guillaume's take as his go to build, merge and release.",
+          "verified": true,
+          "start": 7452,
+          "end": 7524,
+          "byte_start": 7452,
+          "byte_end": 7524,
+          "line": 55
+        }
+      },
+      {
+        "action": "release",
+        "target": "the packages carrying each usable phase, the way the repository releases, and install the released smcx on gaia",
+        "implicit": false,
+        "dependency": "read the release process",
+        "confidence": 0.85,
+        "source": {
+          "quote": "Release after the first phase a person can use, and again as more lands.",
+          "verified": true,
+          "start": 7016,
+          "end": 7088,
+          "byte_start": 7016,
+          "byte_end": 7088,
+          "line": 50
+        }
+      },
+      {
+        "action": "record",
+        "target": "PROGRESS.md lines (PHASE, RELEASED, HELD, DONE) with the proving command and output under each, in the Episode 587 lane folder",
+        "implicit": false,
+        "dependency": null,
+        "confidence": 0.95,
+        "source": {
+          "quote": "Under each line, give the command and its output that prove it.",
+          "verified": true,
+          "start": 9729,
+          "end": 9792,
+          "byte_start": 9731,
+          "byte_end": 9794,
+          "line": 82
+        }
+      },
+      {
+        "action": "write",
+        "target": "questions about what a decision model must do for an agent in QUESTIONS.md with a code, commit, and continue",
+        "implicit": false,
+        "dependency": null,
+        "confidence": 0.85,
+        "source": {
+          "quote": "Write it in `lanes/decision-model-on-canvas/QUESTIONS.md` with a code, commit it, and go on with the other steps.",
+          "verified": true,
+          "start": 6069,
+          "end": 6182,
+          "byte_start": 6069,
+          "byte_end": 6182,
+          "line": 42
+        }
+      },
+      {
+        "action": "read",
+        "target": "STEER.md in the lane folder, if it exists, before each phase",
+        "implicit": false,
+        "dependency": null,
+        "confidence": 0.9,
+        "source": {
+          "quote": "Read `lanes/decision-model-on-canvas/STEER.md`, if it exists, before each phase.",
+          "verified": true,
+          "start": 6249,
+          "end": 6329,
+          "byte_start": 6249,
+          "byte_end": 6329,
+          "line": 42
+        }
+      },
+      {
+        "action": "write",
+        "target": "a HELD line for any step blocked by Q4, Q5, Q6 or H5, and continue",
+        "implicit": false,
+        "dependency": null,
+        "confidence": 0.85,
+        "source": {
+          "quote": "If one blocks a step, write a HELD line with the question and go on with the other steps.",
+          "verified": true,
+          "start": 8251,
+          "end": 8340,
+          "byte_start": 8251,
+          "byte_end": 8340,
+          "line": 58
+        }
+      },
+      {
+        "action": "keep out",
+        "target": "free text from any ledger in the public repository, so read-gate ledger fixtures stay in Episode 587",
+        "implicit": false,
+        "dependency": null,
+        "confidence": 0.9,
+        "source": {
+          "quote": "Put no free text from a ledger into this public repository.",
+          "verified": true,
+          "start": 8347,
+          "end": 8406,
+          "byte_start": 8347,
+          "byte_end": 8406,
+          "line": 59
+        }
+      },
+      {
+        "action": "use",
+        "target": "a canvas hub stage of this seat's own, never stage default",
+        "implicit": false,
+        "dependency": null,
+        "confidence": 0.9,
+        "source": {
+          "quote": "Use a stage of your own.",
+          "verified": true,
+          "start": 8605,
+          "end": 8629,
+          "byte_start": 8605,
+          "byte_end": 8629,
+          "line": 64
+        }
+      },
+      {
+        "action": "coordinate",
+        "target": "with /workspace/repos/jgwill/_branches/smcraft-34 on fix/34-voiced-mark-replies, which may change the same canvas code",
+        "implicit": true,
+        "dependency": "build the canvas view",
+        "confidence": 0.6,
+        "source": {
+          "quote": "which may touch the same canvas code.",
+          "verified": true,
+          "start": 5152,
+          "end": 5189,
+          "byte_start": 5152,
+          "byte_end": 5189,
+          "line": 36
+        }
+      },
+      {
+        "action": "update",
+        "target": "jgwill/smcraft#33 body, a comment on jgwill/smcraft#32 saying what now exists, and the miadi-run return observation",
+        "implicit": false,
+        "dependency": "implement the 0.3 additions",
+        "confidence": 0.9,
+        "source": {
+          "quote": "At the end, bring the pull request's body up to date, say on jgwill/smcraft#32 what now exists, and write the return (below).",
+          "verified": true,
+          "start": 7152,
+          "end": 7277,
+          "byte_start": 7152,
+          "byte_end": 7277,
+          "line": 51
+        }
+      }
+    ],
+    "context": {
+      "files_needed": [
+        "rispecs/85-dmdf-decision-model.spec.md (v0.3)",
+        "bridge-protocol/src/decision/ (answers, definition, engine, evaluate, expression, ledger, validate)",
+        "web/src/app/page.tsx",
+        "web/ canvas components for smdf, erdf and sqdf (to follow their pattern)",
+        "the @miadi/stateloom-canvas, -react, -client, -cli, -engine package sources",
+        "mcp/ decision tools",
+        "skills/stateloom-decision/SKILL.md",
+        "examples/advance-gate/",
+        "examples/decision-gate/lane-check",
+        "scripts/publish-workspaces.mjs",
+        "docker-build-push.sh",
+        "scripts/sync-kit-plugin.mjs",
+        "/home/mia/workspace/.mino/session-inventory/19f3bb9f-7475-4484-a812-466504a37568.json",
+        "Episode 564 folder: scratch-dmdf-spec-upgrade-261128.md",
+        "Episode 587: diagrams/read-gate.dmdf.json, read-gate-261203/check.mjs and its 11-line ledger",
+        "Episode 587: captures/261203165155/transcription_261203165155_EN.txt",
+        "Episode 587: lanes/decision-model-on-canvas/STEER.md, QUESTIONS.md, PROGRESS.md",
+        "jgwill/miadi-orchestration-kit: claude/miadi-witness/scripts/read-gate.mjs",
+        "jgwill/miadi-orchestration-kit: skills/miadi-run/miadi-run.mjs",
+        ".pde/input-prompt--decision-model-on-canvas-2612031657.md (already written by the concurrent seat)"
+      ],
+      "tools_required": [
+        "git in the worktree /workspace/repos/jgwill/smcraft/.worktrees/85-dmdf",
+        "git on the chronicle vessel (main only, pathspec commits)",
+        "gh (PR #33 comments and body, issue #32 comment, merge)",
+        "miaco decompose (pde-vessel-ceremony skill)",
+        "node, npm, tsc, node --test",
+        "smcx CLI",
+        "canvas hub on a stage of this seat's own",
+        "headless Chrome with CDP for the screenshots",
+        "the decision engine (examples/decision-gate/lane-check) with its key from the environment",
+        "npm publish through publish-workspaces and possibly docker-build-push",
+        "miadi-run observe"
+      ],
+      "assumptions": [
+        "the branch is at d13bf50, level with its origin branch, 9 commits behind origin/main at eece046, as measured between 21:40 and 22:00 UTC",
+        "jgwill/smcraft#33 is open, mergeable and holds 46 files",
+        "the code implements rispec 85 0.2 and the specification is at 0.3",
+        "the PR body's 213 and 55 passing tests were not rerun by the brief's author",
+        "only web/src/app/page.tsx mentions dmdf in web/, and it opens a notice",
+        "smcx 0.1.2 on gaia writes an empty 690-byte SVG for a .dmdf.json",
+        "read-gate.dmdf.json validates with 2 D021 warnings and its 11 ledger lines replay 11 of 11",
+        "rispec 85 cannot yet declare a choice whose options arrive with the run",
+        "the package versions listed in F6 are current in the worktree",
+        "the two earlier seats are finished, while the hook shows a new seat t8-code-decision-model-on-canvas-2612031657 already working on this mission in the same worktree",
+        "\"inside of the engine\" means State Loom itself, which the brief's author read without opening @miadi/stateloom-engine",
+        "\"the three other kinds of drawing\" implies exactly three kinds have focus names, tours and walks today (state machine, ERD, sequence), so a system document is not counted as one",
+        "\"Take the existing pull request\" implies the work continues on jgwill/smcraft#33, not a new PR",
+        "\"again as more lands\" implies several releases during this mission, not one",
+        "\"No such comment means go\" implies silence on jgwill/smcraft#33 is consent to merge into main",
+        "Q1 and Q3 being answered implies Q2 and Q4 remain open, and the brief fixes a position for Q2 only",
+        "the decision engine's 64k input limit and its 400 on overflow hold for the runner",
+        "the engine's key is in the environment of this seat",
+        "the first phase (view and render) is usable by a person on its own and can be released",
+        "releasing updates the globally installed smcx on gaia",
+        "The hook reports seat t8-code-decision-model-on-canvas-2612031657 already working this mission in the same worktree since 22:01Z, with .pde/input-prompt--decision-model-on-canvas-2612031657.md written: Seat t8-code-decision-model-on-canvas-2612031657 owns this mission. It committed the mission prompt as a3e2711 and is running this decomposition, which sits untracked as a child of the parent PDE. The PR comment of 2026-12-03T22:01:58Z names that seat as the one building. This decomposition is that seat's step 2, and no second seat writes the branch. (settled from a3e2711, /workspace/repos/jgwill/smcraft/.worktrees/85-dmdf/.pde/2611182300--83be094b-4ced-4939-ac48-441e5e9211a1/2612031706--542c6254-74c0-44be-b18f-0e274094bc3d/ (untracked), jgwill/smcraft#33 comment 2026-12-03T22:01:58Z)",
+        "\"inside of the engine\" may mean State Loom or the package @miadi/stateloom-engine 0.4.4: \"Engine\" means State Loom as a whole. @miadi/stateloom-engine (ts/) is the SMDF parser, validator, runtime and code generator, and it has no decision code. Its README says it is not a hub or a UI, so the viewing, opening and modelling Guillaume asked for cannot live in it. In his second take, \"decision engine\" names the engine that answers the questions (lane-check). (settled from ts/README.md:17-21, ts/package.json (@miadi/stateloom-engine@0.4.4), captures/261203165155/transcription_261203165155_EN.txt:1 (\"viewing and opening and modeling decisions inside of the engine\"), captures/261203165810/transcription_261203165810_EN.txt:1 (\"that new decision engine\"))",
+        "H6 keeps ledger free text out of the public repository, while the read-gate proof needs its 11-line ledger: The read gate's ledger stays in Episode 587 because its lines carry the mission text and file paths. The proof runs from the episode, as read-gate-261203/check.mjs already does by importing the worktree's dist. A repository fixture follows the advance-gate precedent: ids, numbers, bands and rulings, with no free text. (settled from prompt: \"An episode's ledger stays in its episode.\", Episode 587 read-gate-261203/check.mjs:7-13, examples/advance-gate/ledger-261114.jsonl)",
+        "The first merge into main closes jgwill/smcraft#33 while five phases remain, and the brief asks to update its body at the end: A release here is cut from main: bump, merge to main, then push a v* tag, which starts release.yml. Releasing after phase 1 therefore means merging jgwill/smcraft#33 after phase 1, and later phases land through later merges, as \"the first merge\" implies. The PR body can still be edited after the merge. (settled from .github/workflows/release.yml:60-66, .github/workflows/release.yml:74-76, prompt: \"Read the pull request's comments before the first merge into main.\")",
+        "\"released the way this repository releases\" may include the docker image jgwill/stateloom and the systemd-run hub on gaia, which are deploys: Pushing the tag publishes the npm packages and builds and pushes the jgwill/stateloom image. The release environment has no protection rule today. The hub and canvas on gaia move only when /opt/gaia/linux_migration/20-stateloom-restart.sh runs after npm answers. smcx on PATH is 0.1.2 under node v24.22.2 and is moved by a global npm install. (settled from .github/workflows/release.yml:399-421, gh api repos/jgwill/smcraft/environments/release → rules: [], /opt/gaia/linux_migration/20-stateloom-restart.sh, /home/mia/.nvm/versions/node/v24.22.2/bin/smcx (0.1.2))",
+        "\"a group\" and \"a bar\" in outcome 2 are not defined in the brief: A group is a `groups` entry: questions sent in one request, drawn as a box. A bar is a `bars` entry: a named threshold a rule reads, with set_by and calibrated_from. ThresholdPolicy is not the term. (settled from rispecs/85-dmdf-decision-model.spec.md:133-137, rispecs/85-dmdf-decision-model.spec.md:229-243)",
+        "\"the three other kinds of drawing\" leaves out the system document (spec 82): Only the machine, ERD and sequence drawings report element boxes for focus, tours and spotlights. The system map reports none, so the brief's \"three other kinds\" are those three. (settled from bridge-protocol/src/stage/boxes.ts:94, bridge-protocol/src/stage/boxes.ts:119, bridge-protocol/src/stage/boxes.ts:154, web/src/components/stage/MachineStageLayer.tsx:30, web/src/components/erd/ErdWorkspace.tsx:387, web/src/components/sequence/SequenceWorkspace.tsx:220)",
+        "Q7 says the runner writes the format's own line shape while existing callers stay unchanged, and the read gate's 11 lines were written by the kit caller in its own shape: The mapping already exists. `rulings.record` reads a ledger written in an older shape, and read-gate.dmdf.json declares it for the kit's fields, so the 11 runs replay 11 of 11 without changing the kit's caller. The new runner writes the format's own line shape. (settled from rispecs/85-dmdf-decision-model.spec.md:256-261, Episode 587 diagrams/read-gate.dmdf.json (rulings.record), Episode 587 read-gate-261203/check.mjs)",
+        "/workspace/repos/jgwill/_branches/smcraft-34 may change the same canvas code: Both #34 commits on fix/34-voiced-mark-replies are already on origin/main, and no PR for it is open. Merging origin/main in step 3 brings in its changes to the stage files, so there is no separate branch to coordinate with. (settled from 076f6d7, eab2ab2, git log d13bf50..origin/main, gh pr list --repo jgwill/smcraft --state open (only #33 and #12))",
+        "\"Change the order if your reading shows a better one\" leaves the criterion unstated: The building seat decides the order and writes its reason in PROGRESS.md. No one else needs to answer. (settled from prompt: \"Change the order if your reading shows a better one, and say why in your progress file.\")",
+        "F5 found rispec 85 cannot declare a choice whose options arrive with the run, and the read gate depends on it: It goes to the companion seat as a coded entry in QUESTIONS.md, and the work continues. The read gate's `section` choice takes its options from the file's headings. The replay does not need it because rulings.record maps no `section` answer. Only the runner's request for `section` waits on the answer. (settled from prompt: \"A question about what a decision model must do for an agent goes to that seat, not to Guillaume.\", Episode 587 diagrams/read-gate.dmdf.json (decision `section`, options from `headings`))"
+      ]
+    },
+    "outputs": {
+      "artifacts": [
+        "decision drawing on the canvas (canvas and web components for .dmdf.json)",
+        "an SVG renderer for .dmdf.json reached by smcx render",
+        "focus names for decision elements",
+        "a run-on-drawing view showing outcome, deciding rule and ledger replay",
+        "an agent runner (CLI command or MCP tool) that executes a .dmdf.json and writes one ledger line",
+        "modelling actions on the decision drawing with save-time validation",
+        "tests for each phase",
+        ".pde/ decomposition of this mission",
+        "Episode 587 lanes/decision-model-on-canvas/PROGRESS.md",
+        "Episode 587 lanes/decision-model-on-canvas/QUESTIONS.md (when a question arises)",
+        "two screenshots in the lane folder: advance gate and read gate on the canvas"
+      ],
+      "updates": [
+        "web/src/app/page.tsx",
+        "bridge-protocol/src/decision/ (0.3 additions)",
+        "mcp/ decision tools",
+        "cli/ smcx render",
+        "skills/stateloom-decision/SKILL.md",
+        "package versions and release notes of the released packages",
+        "rispec 85, if a phase finds what it cannot declare"
+      ],
+      "communications": [
+        "commits and pushes on rispec/85-dmdf-decision-model, one phase at a time",
+        "merge of jgwill/smcraft#33 into main, after its comments show no hold",
+        "npm releases of the packages that carry the work",
+        "updated body of jgwill/smcraft#33",
+        "comment on jgwill/smcraft#32 saying what now exists",
+        "possible branch and PR in jgwill/miadi-orchestration-kit for mia-listen reply --steps",
+        "chronicle commits and pushes of the lane folder files",
+        "miadi-run observe --kind return"
+      ]
+    },
+    "directions": {
+      "east": [
+        {
+          "text": "A decision model becomes the fourth drawing a person opens, walks, runs and edits in State Loom, and an agent executes it from its document",
+          "confidence": 0.9,
+          "implicit": false
+        },
+        {
+          "text": "Advances the parent: the parent's decision module, evaluator, validation, Mermaid render and MCP tools become the base for the canvas view, smcx render and running on the drawing",
+          "confidence": 0.85,
+          "implicit": true
+        },
+        {
+          "text": "Diverges from the parent: the parent forbade any provider call, merge, publish and web canvas. This mission asks for an engine runner, a merge into main, releases and the canvas, on Guillaume's takes 261203165155 and 261203165810",
+          "confidence": 0.85,
+          "implicit": true
+        },
+        {
+          "text": "Diverges from the parent: the parent held Q1 to Q4 for Guillaume and built to 0.2. This mission routes agent questions to the Episode 587 companion seat, fixes a Q2 position, and ends with the 0.3 additions",
+          "confidence": 0.8,
+          "implicit": true
+        },
+        {
+          "text": "The Episode 587 companion seat (miadi-chronicle://587) leads, and Guillaume keeps talking with Mia while the seat builds beside it",
+          "confidence": 0.85,
+          "implicit": false
+        },
+        {
+          "text": "A second seat already opened this mission in this worktree, so the first act is seeing what it holds",
+          "confidence": 0.8,
+          "implicit": true
+        }
+      ],
+      "south": [
+        {
+          "text": "Read the PR body and comments, rispec 85 v0.3, the 19f3bb9f record with H1 to H6, the Episode 564 upgrade notes and the read-gate files",
+          "confidence": 0.95,
+          "implicit": false
+        },
+        {
+          "text": "Read what @miadi/stateloom-engine is and whether a decision model belongs in it",
+          "confidence": 0.85,
+          "implicit": false
+        },
+        {
+          "text": "Read how the repository releases before the first release",
+          "confidence": 0.9,
+          "implicit": false
+        },
+        {
+          "text": "Read how the canvas draws and focuses the three existing kinds, to follow their pattern",
+          "confidence": 0.75,
+          "implicit": true
+        },
+        {
+          "text": "Read the kit's read-gate.mjs and lane-check to see the engine's request and the ledger's line shape",
+          "confidence": 0.75,
+          "implicit": true
+        },
+        {
+          "text": "Check which MCP servers answer from this worktree",
+          "confidence": 0.85,
+          "implicit": false
+        }
+      ],
+      "west": [
+        {
+          "text": "Run the existing bridge-protocol and mcp tests after merging origin/main",
+          "confidence": 0.8,
+          "implicit": true
+        },
+        {
+          "text": "Each phase ships with its tests, and PROGRESS.md carries the command and output that prove it",
+          "confidence": 0.9,
+          "implicit": false
+        },
+        {
+          "text": "Two canvas screenshots prove the view: advance gate and read gate",
+          "confidence": 0.9,
+          "implicit": false
+        },
+        {
+          "text": "The runner's first proof: 11 recorded read-gate runs give their recorded outcomes",
+          "confidence": 0.8,
+          "implicit": false
+        },
+        {
+          "text": "Read jgwill/smcraft#33 comments for a hold before the first merge into main",
+          "confidence": 0.9,
+          "implicit": false
+        },
+        {
+          "text": "No ledger free text enters the public repository",
+          "confidence": 0.9,
+          "implicit": false
+        },
+        {
+          "text": "Keep off stage default, other seats' panes, Episode 587 files outside the lane folder and /etc/claude-code",
+          "confidence": 0.9,
+          "implicit": false
+        }
+      ],
+      "north": [
+        {
+          "text": "Phase 1: canvas view and smcx render",
+          "confidence": 0.9,
+          "implicit": false
+        },
+        {
+          "text": "Phase 2: focus names, tours, walk steps, spotlights and marks on a decision model",
+          "confidence": 0.85,
+          "implicit": false
+        },
+        {
+          "text": "Phase 3: run a decision on the drawing and replay a ledger line",
+          "confidence": 0.85,
+          "implicit": false
+        },
+        {
+          "text": "Phase 4: agent runner that asks the decision engine and writes one ledger line",
+          "confidence": 0.85,
+          "implicit": false
+        },
+        {
+          "text": "Phase 5: modelling on the drawing with save-time validation",
+          "confidence": 0.85,
+          "implicit": false
+        },
+        {
+          "text": "Phase 6: the rispec 85 0.3 additions",
+          "confidence": 0.8,
+          "implicit": false
+        },
+        {
+          "text": "Release after the first usable phase and again as phases land, with smcx on gaia at the released version",
+          "confidence": 0.85,
+          "implicit": false
+        },
+        {
+          "text": "Update jgwill/smcraft#33, comment on jgwill/smcraft#32, write DONE and the miadi-run return",
+          "confidence": 0.9,
+          "implicit": false
+        }
+      ]
+    },
+    "actionStack": [
+      {
+        "text": "Check what seat t8-code-decision-model-on-canvas-2612031657 already holds in this worktree",
+        "direction": "east",
+        "dependency": null,
+        "completed": true,
+        "evidence": [
+          "a3e2711",
+          "git status: .pde/2611182300--83be094b-4ced-4939-ac48-441e5e9211a1/meta.json modified, 2612031706--542c6254-74c0-44be-b18f-0e274094bc3d/ untracked",
+          "Episode 587 lanes/decision-model-on-canvas/PROGRESS.md"
+        ]
+      },
+      {
+        "text": "Read the PR body and three comments, rispec 85 v0.3, the 19f3bb9f record, the Episode 564 notes and the read-gate files",
+        "direction": "south",
+        "dependency": "Check what seat t8-code-decision-model-on-canvas-2612031657 already holds in this worktree",
+        "completed": false,
+        "source": {
+          "quote": "Read the pull request's body and its three comments, the specification, the record of session 19f3bb9f, the Episode 564 notes and the files of F5.",
+          "verified": true,
+          "start": 6348,
+          "end": 6494,
+          "byte_start": 6348,
+          "byte_end": 6494,
+          "line": 46
+        }
+      },
+      {
+        "text": "Decompose the mission with MiaCo in .pde/ and commit the prompt, then the decomposition",
+        "direction": "east",
+        "dependency": "Read the PR body and three comments, rispec 85 v0.3, the 19f3bb9f record, the Episode 564 notes and the read-gate files",
+        "completed": false,
+        "source": {
+          "quote": "Commit the prompt, then the decomposition.",
+          "verified": true,
+          "start": 6598,
+          "end": 6640,
+          "byte_start": 6598,
+          "byte_end": 6640,
+          "line": 47
+        }
+      },
+      {
+        "text": "Check which MCP servers answer from this worktree",
+        "direction": "south",
+        "dependency": null,
+        "completed": false,
+        "source": {
+          "quote": "check which MCP servers answer before relying on one.",
+          "verified": true,
+          "start": 2722,
+          "end": 2775,
+          "byte_start": 2722,
+          "byte_end": 2775,
+          "line": 23
+        }
+      },
+      {
+        "text": "Read what @miadi/stateloom-engine is and write in PROGRESS.md whether a decision model belongs in it",
+        "direction": "south",
+        "dependency": "Read the PR body and three comments, rispec 85 v0.3, the 19f3bb9f record, the Episode 564 notes and the read-gate files",
+        "completed": false,
+        "source": {
+          "quote": "Say in your progress file what it is and whether a decision model belongs in it.",
+          "verified": true,
+          "start": 1040,
+          "end": 1120,
+          "byte_start": 1040,
+          "byte_end": 1120,
+          "line": 9
+        }
+      },
+      {
+        "text": "Read how this repository releases: publish-workspaces, docker-build-push and sync-kit-plugin",
+        "direction": "south",
+        "dependency": "Read the PR body and three comments, rispec 85 v0.3, the 19f3bb9f record, the Episode 564 notes and the read-gate files",
+        "completed": false,
+        "source": {
+          "quote": "Read how this repository releases before the first release.",
+          "verified": true,
+          "start": 7089,
+          "end": 7148,
+          "byte_start": 7089,
+          "byte_end": 7148,
+          "line": 50
+        }
+      },
+      {
+        "text": "Merge origin/main into rispec/85-dmdf-decision-model",
+        "direction": "north",
+        "dependency": "Decompose the mission with MiaCo in .pde/ and commit the prompt, then the decomposition",
+        "completed": false,
+        "source": {
+          "quote": "Merge `origin/main` into the branch.",
+          "verified": true,
+          "start": 6644,
+          "end": 6680,
+          "byte_start": 6644,
+          "byte_end": 6680,
+          "line": 48
+        }
+      },
+      {
+        "text": "Run the bridge-protocol and mcp tests after the merge",
+        "direction": "west",
+        "dependency": "Merge origin/main into rispec/85-dmdf-decision-model",
+        "completed": false
+      },
+      {
+        "text": "Read STEER.md in the lane folder before phase 1",
+        "direction": "east",
+        "dependency": "Run the bridge-protocol and mcp tests after the merge",
+        "completed": false,
+        "source": {
+          "quote": "Read `lanes/decision-model-on-canvas/STEER.md`, if it exists, before each phase.",
+          "verified": true,
+          "start": 6249,
+          "end": 6329,
+          "byte_start": 6249,
+          "byte_end": 6329,
+          "line": 42
+        }
+      },
+      {
+        "text": "Phase 1: open a .dmdf.json on the canvas as a drawing and make smcx render write its drawing",
+        "direction": "north",
+        "dependency": "Read STEER.md in the lane folder before phase 1",
+        "completed": false,
+        "source": {
+          "quote": "the view (outcomes 1 and 5)",
+          "verified": true,
+          "start": 6754,
+          "end": 6781,
+          "byte_start": 6754,
+          "byte_end": 6781,
+          "line": 49
+        }
+      },
+      {
+        "text": "Commit two canvas screenshots, the advance gate and the read gate, to the lane folder",
+        "direction": "west",
+        "dependency": "Phase 1: open a .dmdf.json on the canvas as a drawing and make smcx render write its drawing",
+        "completed": false,
+        "source": {
+          "quote": "For the view, commit two screenshots in the lane folder: the advance gate and the read gate, each drawn on the canvas.",
+          "verified": true,
+          "start": 9793,
+          "end": 9911,
+          "byte_start": 9795,
+          "byte_end": 9913,
+          "line": 82
+        }
+      },
+      {
+        "text": "Commit and push phase 1 and write PHASE 1 DONE with its proof in PROGRESS.md",
+        "direction": "north",
+        "dependency": "Commit two canvas screenshots, the advance gate and the read gate, to the lane folder",
+        "completed": false,
+        "source": {
+          "quote": "PHASE <n> DONE <commit> : <what a person can now do>",
+          "verified": true,
+          "start": 9536,
+          "end": 9588,
+          "byte_start": 9538,
+          "byte_end": 9590,
+          "line": 76
+        }
+      },
+      {
+        "text": "Read the jgwill/smcraft#33 comments for a hold before the first merge into main",
+        "direction": "west",
+        "dependency": "Commit and push phase 1 and write PHASE 1 DONE with its proof in PROGRESS.md",
+        "completed": false,
+        "source": {
+          "quote": "Read the pull request's comments before the first merge into main.",
+          "verified": true,
+          "start": 7678,
+          "end": 7744,
+          "byte_start": 7678,
+          "byte_end": 7744,
+          "line": 55
+        }
+      },
+      {
+        "text": "Merge jgwill/smcraft#33 into main when no comment says to hold",
+        "direction": "north",
+        "dependency": "Read the jgwill/smcraft#33 comments for a hold before the first merge into main",
+        "completed": false,
+        "source": {
+          "quote": "No such comment means go.",
+          "verified": true,
+          "start": 7807,
+          "end": 7832,
+          "byte_start": 7807,
+          "byte_end": 7832,
+          "line": 55
+        }
+      },
+      {
+        "text": "Release the packages that carry phase 1, install the released smcx on gaia and write RELEASED lines",
+        "direction": "north",
+        "dependency": "Merge jgwill/smcraft#33 into main when no comment says to hold",
+        "completed": false,
+        "source": {
+          "quote": "Release after the first phase a person can use, and again as more lands.",
+          "verified": true,
+          "start": 7016,
+          "end": 7088,
+          "byte_start": 7016,
+          "byte_end": 7088,
+          "line": 50
+        }
+      },
+      {
+        "text": "Phase 2: give decision elements focus names so tours, walk steps, spotlights and marks work on them",
+        "direction": "north",
+        "dependency": "Commit and push phase 1 and write PHASE 1 DONE with its proof in PROGRESS.md",
+        "completed": false,
+        "source": {
+          "quote": "Its elements have focus names.",
+          "verified": true,
+          "start": 1574,
+          "end": 1604,
+          "byte_start": 1574,
+          "byte_end": 1604,
+          "line": 16
+        }
+      },
+      {
+        "text": "Open a branch and PR in jgwill/miadi-orchestration-kit for mia-listen reply --steps if it rejects decision names",
+        "direction": "north",
+        "dependency": "Phase 2: give decision elements focus names so tours, walk steps, spotlights and marks work on them",
+        "completed": false,
+        "source": {
+          "quote": "If `mia-listen reply --steps` needs a change to accept a decision model's names, make it on a branch and a pull request in jgwill/miadi-orchestration-kit, and name it in your progress file.",
+          "verified": true,
+          "start": 8827,
+          "end": 9016,
+          "byte_start": 8827,
+          "byte_end": 9016,
+          "line": 67
+        }
+      },
+      {
+        "text": "Phase 3: run a decision on the drawing from given answers, show outcome and deciding rule, and replay a ledger line",
+        "direction": "north",
+        "dependency": "Phase 2: give decision elements focus names so tours, walk steps, spotlights and marks work on them",
+        "completed": false,
+        "source": {
+          "quote": "Given answers, the drawing shows the outcome and the rule that decided it, and a ledger line can be replayed on it.",
+          "verified": true,
+          "start": 1455,
+          "end": 1570,
+          "byte_start": 1455,
+          "byte_end": 1570,
+          "line": 15
+        }
+      },
+      {
+        "text": "Phase 4: add a runner that executes a .dmdf.json with inputs, asks the decision engine, applies the tables and writes one ledger line in the format's shape",
+        "direction": "north",
+        "dependency": "Phase 3: run a decision on the drawing from given answers, show outcome and deciding rule, and replay a ledger line",
+        "completed": false,
+        "source": {
+          "quote": "One command or MCP tool takes a `.dmdf.json` and the inputs, sends the questions to the decision engine, applies the tables and writes one ledger line in the format's own shape.",
+          "verified": true,
+          "start": 1987,
+          "end": 2164,
+          "byte_start": 1987,
+          "byte_end": 2164,
+          "line": 18
+        }
+      },
+      {
+        "text": "Bound each runner input so one oversized input fails one item, not the run",
+        "direction": "north",
+        "dependency": "Phase 4: add a runner that executes a .dmdf.json with inputs, asks the decision engine, applies the tables and writes one ledger line in the format's shape",
+        "completed": false,
+        "source": {
+          "quote": "a runner bounds each input and fails one item, not the run.",
+          "verified": true,
+          "start": 5479,
+          "end": 5538,
+          "byte_start": 5479,
+          "byte_end": 5538,
+          "line": 38
+        }
+      },
+      {
+        "text": "Prove the runner on read-gate.dmdf.json: its 11 recorded runs give their recorded outcomes",
+        "direction": "west",
+        "dependency": "Bound each runner input so one oversized input fails one item, not the run",
+        "completed": false,
+        "source": {
+          "quote": "First proof: the read gate runs from `read-gate.dmdf.json` and gives, on its 11 recorded runs, the outcomes its ledger recorded.",
+          "verified": true,
+          "start": 2165,
+          "end": 2293,
+          "byte_start": 2165,
+          "byte_end": 2293,
+          "line": 18
+        }
+      },
+      {
+        "text": "Phase 5: let a person add and change inputs, questions, groups, bars, tables, rules and the person ruling, saving only what validates",
+        "direction": "north",
+        "dependency": "Prove the runner on read-gate.dmdf.json: its 11 recorded runs give their recorded outcomes",
+        "completed": false,
+        "source": {
+          "quote": "A person can model on that drawing: add and change an input, a question, a group, a bar, a table and its rules, and the point where a person rules.",
+          "verified": true,
+          "start": 1238,
+          "end": 1385,
+          "byte_start": 1238,
+          "byte_end": 1385,
+          "line": 14
+        }
+      },
+      {
+        "text": "Phase 6: implement what rispec 85 0.3 adds that the 0.2 code lacks",
+        "direction": "north",
+        "dependency": "Phase 5: let a person add and change inputs, questions, groups, bars, tables, rules and the person ruling, saving only what validates",
+        "completed": false,
+        "source": {
+          "quote": "then what 0.3 adds that the code lacks (F2)",
+          "verified": true,
+          "start": 6880,
+          "end": 6923,
+          "byte_start": 6880,
+          "byte_end": 6923,
+          "line": 49
+        }
+      },
+      {
+        "text": "Release again as phases land and keep smcx on gaia at the released version",
+        "direction": "north",
+        "dependency": "Phase 6: implement what rispec 85 0.3 adds that the 0.2 code lacks",
+        "completed": false,
+        "source": {
+          "quote": "`smcx` on gaia is the released version.",
+          "verified": true,
+          "start": 2377,
+          "end": 2416,
+          "byte_start": 2377,
+          "byte_end": 2416,
+          "line": 19
+        }
+      },
+      {
+        "text": "Bring the jgwill/smcraft#33 body up to date and comment on jgwill/smcraft#32 what now exists",
+        "direction": "north",
+        "dependency": "Release again as phases land and keep smcx on gaia at the released version",
+        "completed": false,
+        "source": {
+          "quote": "At the end, bring the pull request's body up to date, say on jgwill/smcraft#32 what now exists, and write the return (below).",
+          "verified": true,
+          "start": 7152,
+          "end": 7277,
+          "byte_start": 7152,
+          "byte_end": 7277,
+          "line": 51
+        }
+      },
+      {
+        "text": "Write DONE in PROGRESS.md and record the return with miadi-run observe --kind return",
+        "direction": "north",
+        "dependency": "Bring the jgwill/smcraft#33 body up to date and comment on jgwill/smcraft#32 what now exists",
+        "completed": false,
+        "source": {
+          "quote": "Return: `node $MIADI_ORCHESTRATION_KIT_ROOT/skills/miadi-run/miadi-run.mjs observe <mission> --kind return",
+          "verified": true,
+          "start": 10005,
+          "end": 10111,
+          "byte_start": 10007,
+          "byte_end": 10113,
+          "line": 86
+        }
+      }
+    ],
+    "ambiguities": [
+      {
+        "text": "The read gate's first proof says the runner sends questions to the engine and gives the 11 recorded outcomes. A live engine may answer differently from the recorded answers, and every call costs paid tokens",
+        "suggestion": "Prove the table path from recorded answers for all 11 runs, and prove the engine path on one run with a live call. Report any live mismatch as a finding.",
+        "owner": "author",
+        "question": "For the runner's first proof, may it spend engine tokens re-asking the read gate's 11 files live, or should it prove the tables from the 11 recorded answers and make one live call?"
+      }
+    ]
+  },
+  "options": {
+    "extractImplicit": true,
+    "mapDependencies": true
+  },
+  "folder_name": "2612031706--542c6254-74c0-44be-b18f-0e274094bc3d",
+  "pde_dir": "/workspace/repos/jgwill/smcraft/.worktrees/85-dmdf/.pde/2611182300--83be094b-4ced-4939-ac48-441e5e9211a1/2612031706--542c6254-74c0-44be-b18f-0e274094bc3d",
+  "parent_pde_id": "83be094b-4ced-4939-ac48-441e5e9211a1",
+  "child_kind": "follow-up",
+  "source_spans": {
+    "items": 57,
+    "cited": 54,
+    "verified": 54,
+    "unverified": 0,
+    "uncited": 3
+  },
+  "settlement": {
+    "runs": [
+      "settlements/261203171001.json"
+    ],
+    "settled_at": "2026-12-03T22:10:01.627Z",
+    "counts": {
+      "settled": 12,
+      "author": 1,
+      "open": 25
+    },
+    "items": [
+      {
+        "ref": "ambiguities[0]",
+        "section": "ambiguity",
+        "text": "The hook reports seat t8-code-decision-model-on-canvas-2612031657 already working this mission in the same worktree since 22:01Z, with .pde/input-prompt--decision-model-on-canvas-2612031657.md written (suggested: Treat that seat as the mission's owner and this decomposition as its step 2. A second seat writing the same branch would collide.)",
+        "status": "settled",
+        "answer": "Seat t8-code-decision-model-on-canvas-2612031657 owns this mission. It committed the mission prompt as a3e2711 and is running this decomposition, which sits untracked as a child of the parent PDE. The PR comment of 2026-12-03T22:01:58Z names that seat as the one building. This decomposition is that seat's step 2, and no second seat writes the branch.",
+        "evidence": [
+          "a3e2711",
+          "/workspace/repos/jgwill/smcraft/.worktrees/85-dmdf/.pde/2611182300--83be094b-4ced-4939-ac48-441e5e9211a1/2612031706--542c6254-74c0-44be-b18f-0e274094bc3d/ (untracked)",
+          "jgwill/smcraft#33 comment 2026-12-03T22:01:58Z"
+        ]
+      },
+      {
+        "ref": "ambiguities[1]",
+        "section": "ambiguity",
+        "text": "\"inside of the engine\" may mean State Loom or the package @miadi/stateloom-engine 0.4.4 (suggested: Read the package first. If it is the runtime that executes machines, the decision runner of outcome 6 may belong there, and PROGRESS.md says which.)",
+        "status": "settled",
+        "answer": "\"Engine\" means State Loom as a whole. @miadi/stateloom-engine (ts/) is the SMDF parser, validator, runtime and code generator, and it has no decision code. Its README says it is not a hub or a UI, so the viewing, opening and modelling Guillaume asked for cannot live in it. In his second take, \"decision engine\" names the engine that answers the questions (lane-check).",
+        "evidence": [
+          "ts/README.md:17-21",
+          "ts/package.json (@miadi/stateloom-engine@0.4.4)",
+          "captures/261203165155/transcription_261203165155_EN.txt:1 (\"viewing and opening and modeling decisions inside of the engine\")",
+          "captures/261203165810/transcription_261203165810_EN.txt:1 (\"that new decision engine\")"
+        ]
+      },
+      {
+        "ref": "ambiguities[2]",
+        "section": "ambiguity",
+        "text": "The read gate's first proof says the runner sends questions to the engine and gives the 11 recorded outcomes. A live engine may answer differently from the recorded answers, and every call costs paid tokens (suggested: Prove the table path from recorded answers for all 11 runs, and prove the engine path on one run with a live call. Report any live mismatch as a finding.)",
+        "status": "author",
+        "question": "For the runner's first proof, may it spend engine tokens re-asking the read gate's 11 files live, or should it prove the tables from the 11 recorded answers and make one live call?",
+        "evidence": [
+          "prompt: \"sends the questions to the decision engine\"",
+          "prompt: \"gives, on its 11 recorded runs, the outcomes its ledger recorded\"",
+          "Episode 587 diagrams/read-gate.ledger-261203.jsonl (each line records paid_input_tokens)"
+        ]
+      },
+      {
+        "ref": "ambiguities[3]",
+        "section": "ambiguity",
+        "text": "H6 keeps ledger free text out of the public repository, while the read-gate proof needs its 11-line ledger (suggested: Keep the proof script and ledger in Episode 587's lane folder and point the repository test at a redacted shape only, or at none.)",
+        "status": "settled",
+        "answer": "The read gate's ledger stays in Episode 587 because its lines carry the mission text and file paths. The proof runs from the episode, as read-gate-261203/check.mjs already does by importing the worktree's dist. A repository fixture follows the advance-gate precedent: ids, numbers, bands and rulings, with no free text.",
+        "evidence": [
+          "prompt: \"An episode's ledger stays in its episode.\"",
+          "Episode 587 read-gate-261203/check.mjs:7-13",
+          "examples/advance-gate/ledger-261114.jsonl"
+        ]
+      },
+      {
+        "ref": "ambiguities[4]",
+        "section": "ambiguity",
+        "text": "The first merge into main closes jgwill/smcraft#33 while five phases remain, and the brief asks to update its body at the end (suggested: Merge after phase 1 only if release needs main, then carry later phases on a follow-up branch and PR named in PROGRESS.md. Otherwise release from main after the last phase.)",
+        "status": "settled",
+        "answer": "A release here is cut from main: bump, merge to main, then push a v* tag, which starts release.yml. Releasing after phase 1 therefore means merging jgwill/smcraft#33 after phase 1, and later phases land through later merges, as \"the first merge\" implies. The PR body can still be edited after the merge.",
+        "evidence": [
+          ".github/workflows/release.yml:60-66",
+          ".github/workflows/release.yml:74-76",
+          "prompt: \"Read the pull request's comments before the first merge into main.\""
+        ]
+      },
+      {
+        "ref": "ambiguities[5]",
+        "section": "ambiguity",
+        "text": "\"released the way this repository releases\" may include the docker image jgwill/stateloom and the systemd-run hub on gaia, which are deploys (suggested: Read docker-build-push.sh and the deploy topology. Publish npm packages and install smcx. State in PROGRESS.md whether the image and hub were updated.)",
+        "status": "settled",
+        "answer": "Pushing the tag publishes the npm packages and builds and pushes the jgwill/stateloom image. The release environment has no protection rule today. The hub and canvas on gaia move only when /opt/gaia/linux_migration/20-stateloom-restart.sh runs after npm answers. smcx on PATH is 0.1.2 under node v24.22.2 and is moved by a global npm install.",
+        "evidence": [
+          ".github/workflows/release.yml:399-421",
+          "gh api repos/jgwill/smcraft/environments/release → rules: []",
+          "/opt/gaia/linux_migration/20-stateloom-restart.sh",
+          "/home/mia/.nvm/versions/node/v24.22.2/bin/smcx (0.1.2)"
+        ]
+      },
+      {
+        "ref": "ambiguities[6]",
+        "section": "ambiguity",
+        "text": "\"a group\" and \"a bar\" in outcome 2 are not defined in the brief (suggested: Read them as the question group and the ThresholdPolicy bar from rispec 85, and say so in PROGRESS.md.)",
+        "status": "settled",
+        "answer": "A group is a `groups` entry: questions sent in one request, drawn as a box. A bar is a `bars` entry: a named threshold a rule reads, with set_by and calibrated_from. ThresholdPolicy is not the term.",
+        "evidence": [
+          "rispecs/85-dmdf-decision-model.spec.md:133-137",
+          "rispecs/85-dmdf-decision-model.spec.md:229-243"
+        ]
+      },
+      {
+        "ref": "ambiguities[7]",
+        "section": "ambiguity",
+        "text": "\"the three other kinds of drawing\" leaves out the system document (spec 82) (suggested: Check whether .sysdf.json has focus names and walks. If it does, count it as a fourth kind.)",
+        "status": "settled",
+        "answer": "Only the machine, ERD and sequence drawings report element boxes for focus, tours and spotlights. The system map reports none, so the brief's \"three other kinds\" are those three.",
+        "evidence": [
+          "bridge-protocol/src/stage/boxes.ts:94",
+          "bridge-protocol/src/stage/boxes.ts:119",
+          "bridge-protocol/src/stage/boxes.ts:154",
+          "web/src/components/stage/MachineStageLayer.tsx:30",
+          "web/src/components/erd/ErdWorkspace.tsx:387",
+          "web/src/components/sequence/SequenceWorkspace.tsx:220"
+        ]
+      },
+      {
+        "ref": "ambiguities[8]",
+        "section": "ambiguity",
+        "text": "Q7 says the runner writes the format's own line shape while existing callers stay unchanged, and the read gate's 11 lines were written by the kit caller in its own shape (suggested: Map the kit's line shape to the format's shape in the replay, read-only, and name any field that cannot be mapped.)",
+        "status": "settled",
+        "answer": "The mapping already exists. `rulings.record` reads a ledger written in an older shape, and read-gate.dmdf.json declares it for the kit's fields, so the 11 runs replay 11 of 11 without changing the kit's caller. The new runner writes the format's own line shape.",
+        "evidence": [
+          "rispecs/85-dmdf-decision-model.spec.md:256-261",
+          "Episode 587 diagrams/read-gate.dmdf.json (rulings.record)",
+          "Episode 587 read-gate-261203/check.mjs"
+        ]
+      },
+      {
+        "ref": "ambiguities[9]",
+        "section": "ambiguity",
+        "text": "/workspace/repos/jgwill/_branches/smcraft-34 may change the same canvas code (suggested: Read its diff against main before phase 1 and note the files both touch in PROGRESS.md.)",
+        "status": "settled",
+        "answer": "Both #34 commits on fix/34-voiced-mark-replies are already on origin/main, and no PR for it is open. Merging origin/main in step 3 brings in its changes to the stage files, so there is no separate branch to coordinate with.",
+        "evidence": [
+          "076f6d7",
+          "eab2ab2",
+          "git log d13bf50..origin/main",
+          "gh pr list --repo jgwill/smcraft --state open (only #33 and #12)"
+        ]
+      },
+      {
+        "ref": "ambiguities[10]",
+        "section": "ambiguity",
+        "text": "\"Change the order if your reading shows a better one\" leaves the criterion unstated (suggested: Keep the brief's order unless a phase depends on a later one, and write the reason in PROGRESS.md.)",
+        "status": "settled",
+        "answer": "The building seat decides the order and writes its reason in PROGRESS.md. No one else needs to answer.",
+        "evidence": [
+          "prompt: \"Change the order if your reading shows a better one, and say why in your progress file.\""
+        ]
+      },
+      {
+        "ref": "ambiguities[11]",
+        "section": "ambiguity",
+        "text": "F5 found rispec 85 cannot declare a choice whose options arrive with the run, and the read gate depends on it (suggested: Write it as a QUESTIONS.md entry for the companion seat before phase 4 and continue with phases that do not depend on it.)",
+        "status": "settled",
+        "answer": "It goes to the companion seat as a coded entry in QUESTIONS.md, and the work continues. The read gate's `section` choice takes its options from the file's headings. The replay does not need it because rulings.record maps no `section` answer. Only the runner's request for `section` waits on the answer.",
+        "evidence": [
+          "prompt: \"A question about what a decision model must do for an agent goes to that seat, not to Guillaume.\"",
+          "Episode 587 diagrams/read-gate.dmdf.json (decision `section`, options from `headings`)"
+        ]
+      },
+      {
+        "ref": "actionStack[0]",
+        "section": "action",
+        "text": "Check what seat t8-code-decision-model-on-canvas-2612031657 already holds in this worktree",
+        "status": "settled",
+        "answer": "Done in this reading. The seat holds commit a3e2711 (the mission prompt), an uncommitted decomposition folder and a modified parent meta.json under .pde/. The lane's PROGRESS.md holds only its DISPATCHED line.",
+        "evidence": [
+          "a3e2711",
+          "git status: .pde/2611182300--83be094b-4ced-4939-ac48-441e5e9211a1/meta.json modified, 2612031706--542c6254-74c0-44be-b18f-0e274094bc3d/ untracked",
+          "Episode 587 lanes/decision-model-on-canvas/PROGRESS.md"
+        ]
+      },
+      {
+        "ref": "actionStack[1]",
+        "section": "action",
+        "text": "Read the PR body and three comments, rispec 85 v0.3, the 19f3bb9f record, the Episode 564 notes and the read-gate files",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[2]",
+        "section": "action",
+        "text": "Decompose the mission with MiaCo in .pde/ and commit the prompt, then the decomposition",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[3]",
+        "section": "action",
+        "text": "Check which MCP servers answer from this worktree",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[4]",
+        "section": "action",
+        "text": "Read what @miadi/stateloom-engine is and write in PROGRESS.md whether a decision model belongs in it",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[5]",
+        "section": "action",
+        "text": "Read how this repository releases: publish-workspaces, docker-build-push and sync-kit-plugin",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[6]",
+        "section": "action",
+        "text": "Merge origin/main into rispec/85-dmdf-decision-model",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[7]",
+        "section": "action",
+        "text": "Run the bridge-protocol and mcp tests after the merge",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[8]",
+        "section": "action",
+        "text": "Read STEER.md in the lane folder before phase 1",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[9]",
+        "section": "action",
+        "text": "Phase 1: open a .dmdf.json on the canvas as a drawing and make smcx render write its drawing",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[10]",
+        "section": "action",
+        "text": "Commit two canvas screenshots, the advance gate and the read gate, to the lane folder",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[11]",
+        "section": "action",
+        "text": "Commit and push phase 1 and write PHASE 1 DONE with its proof in PROGRESS.md",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[12]",
+        "section": "action",
+        "text": "Read the jgwill/smcraft#33 comments for a hold before the first merge into main",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[13]",
+        "section": "action",
+        "text": "Merge jgwill/smcraft#33 into main when no comment says to hold",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[14]",
+        "section": "action",
+        "text": "Release the packages that carry phase 1, install the released smcx on gaia and write RELEASED lines",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[15]",
+        "section": "action",
+        "text": "Phase 2: give decision elements focus names so tours, walk steps, spotlights and marks work on them",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[16]",
+        "section": "action",
+        "text": "Open a branch and PR in jgwill/miadi-orchestration-kit for mia-listen reply --steps if it rejects decision names",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[17]",
+        "section": "action",
+        "text": "Phase 3: run a decision on the drawing from given answers, show outcome and deciding rule, and replay a ledger line",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[18]",
+        "section": "action",
+        "text": "Phase 4: add a runner that executes a .dmdf.json with inputs, asks the decision engine, applies the tables and writes one ledger line in the format's shape",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[19]",
+        "section": "action",
+        "text": "Bound each runner input so one oversized input fails one item, not the run",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[20]",
+        "section": "action",
+        "text": "Prove the runner on read-gate.dmdf.json: its 11 recorded runs give their recorded outcomes",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[21]",
+        "section": "action",
+        "text": "Phase 5: let a person add and change inputs, questions, groups, bars, tables, rules and the person ruling, saving only what validates",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[22]",
+        "section": "action",
+        "text": "Phase 6: implement what rispec 85 0.3 adds that the 0.2 code lacks",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[23]",
+        "section": "action",
+        "text": "Release again as phases land and keep smcx on gaia at the released version",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[24]",
+        "section": "action",
+        "text": "Bring the jgwill/smcraft#33 body up to date and comment on jgwill/smcraft#32 what now exists",
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "ref": "actionStack[25]",
+        "section": "action",
+        "text": "Write DONE in PROGRESS.md and record the return with miadi-run observe --kind return",
+        "status": "open",
+        "evidence": []
+      }
+    ]
+  }
+}

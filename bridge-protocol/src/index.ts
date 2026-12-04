@@ -127,6 +127,81 @@ export type {
   SequenceFragmentBox,
 } from "./sequence/layout.js";
 export { renderMermaidSequence } from "./render/mermaidSequence.js";
+export * from "./decision/definition.js";
+export { parseRule, checkRule, evalRule, ruleRefs, refText, RuleStop, RULE_FUNCTIONS, RULE_LIMITS } from "./decision/expression.js";
+export type {
+  RuleNode,
+  RuleParse,
+  RuleValue,
+  RuleRef,
+  RuleType,
+  RuleEnv,
+  RuleScope,
+  RuleOperator,
+  RuleFunction,
+} from "./decision/expression.js";
+export { readAnswer, answerFieldsHint, ANSWER_FIELDS } from "./decision/answers.js";
+export type { TypedAnswer, NoulAnswer, ChoiceAnswer, ScoreAnswer, AnswerReading } from "./decision/answers.js";
+export { validateDecisionModel, backtickedNames, ruleEnvOf } from "./decision/validate.js";
+export type { DmdValidationError } from "./decision/validate.js";
+export { evaluateDecisions, formatDecisionRun } from "./decision/evaluate.js";
+export type {
+  DecisionRun,
+  DecisionRunInput,
+  DmdDecisionResult,
+  DmdResultStatus,
+  DmdRuleTrace,
+  DmdRuling,
+} from "./decision/evaluate.js";
+export { toEngineRequest } from "./decision/engine.js";
+export type { EngineRequest, EngineQuestion, EngineRequestOptions } from "./decision/engine.js";
+export { readLedger, replayLedger, formatLedgerReplay } from "./decision/ledger.js";
+export type {
+  LedgerRun,
+  LedgerRuling,
+  LedgerReading,
+  LedgerReplay,
+  LedgerReplayRun,
+  LedgerReplayOutcome,
+} from "./decision/ledger.js";
+export { renderMermaidDecisions } from "./render/mermaidDecisions.js";
+export {
+  DMD_BOX,
+  DMD_ELEMENT_KINDS,
+  DECISION_LAYOUT_DEFAULTS,
+  barText,
+  barsRead,
+  DMD_ROLE_WORDS,
+  DMD_LEGEND,
+  decisionRoleWord,
+  barNodeSize,
+  decisionAutoLayout,
+  decisionEdges,
+  decisionGroupBoxes,
+  decisionNodeSize,
+  decisionRowBox,
+  decisionText,
+  dmdKey,
+  dmdRuleKey,
+  inputNodeSize,
+  knowledgeNodeSize,
+} from "./decision/layout.js";
+export type {
+  DecisionLayoutOptions,
+  DmdEdge,
+  DmdEdgeKind,
+  DmdElementKind,
+  DmdGroupBox,
+  DmdNodeText,
+  DmdRole,
+  DmdRowText,
+} from "./decision/layout.js";
+export { decisionPositions, decisionScene, routeDecisionEdges } from "./decision/scene.js";
+export type { DmdMoved, DmdNodeKind, DmdScene, DmdSceneEdge, DmdSceneNode, DmdSceneRow } from "./decision/scene.js";
+export { decisionRunMarks } from "./decision/runMarks.js";
+export type { DmdNodeMark, DmdNodeState, DmdRowState, DmdRunMarks } from "./decision/runMarks.js";
+export { renderSvgDecisions, decisionBorder, notchedPath, fitText } from "./render/svgDecisions.js";
+export type { DmdSvgOptions, DmdSvgTheme } from "./render/svgDecisions.js";
 export * from "./system/definition.js";
 export {
   updateSystemSettings,
@@ -202,6 +277,8 @@ export {
   machineElementBoxes,
   erdElementBoxes,
   sequenceElementBoxes,
+  decisionElementBoxes,
+  decisionFocusNames,
 } from "./stage/boxes.js";
 export type { ElementBox } from "./stage/boxes.js";
 export { formatMarks, formatContext, formatReview } from "./stage/review.js";

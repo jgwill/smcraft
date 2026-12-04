@@ -24,6 +24,9 @@ export type {
 export { EntityRelationshipCanvas } from "./EntityRelationshipCanvas.js";
 export type { EntityRelationshipCanvasProps, ErdCanvasTarget } from "./EntityRelationshipCanvas.js";
 
+export { DecisionCanvas, DecisionLegend } from "./DecisionCanvas.js";
+export type { DecisionCanvasProps, DecisionCanvasTarget } from "./DecisionCanvas.js";
+
 export { SequenceCanvas, drawableSequence } from "./SequenceCanvas.js";
 export type {
   SequenceCanvasProps,
@@ -118,6 +121,12 @@ export {
   machineElementBoxes,
   erdElementBoxes,
   sequenceElementBoxes,
+  decisionElementBoxes,
+  decisionFocusNames,
+  decisionAutoLayout,
+  decisionPositions,
+  decisionScene,
+  decisionRunMarks,
   elementsInRegion,
   elementAt,
   boxesOf,
