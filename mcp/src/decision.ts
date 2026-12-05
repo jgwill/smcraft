@@ -6,10 +6,13 @@
  * the person who rules. The tools here read it, check it, draw it, build the
  * request it makes of its engine, and run it from recorded answers.
  *
- * Nothing here asks an engine. `decision_request` returns the request and sends
- * nothing; `simulate_decision` and `replay_decision_ledger` evaluate recorded
- * answers with the protocol's evaluator, the same one every other caller uses,
- * so the outcome and the rule trace are the same wherever they are computed.
+ * One tool asks an engine, and says so: `run_decision` runs the model from its
+ * document and writes one ledger line. Every other tool asks nothing.
+ * `decision_request` returns the request and sends nothing; `simulate_decision`
+ * and `replay_decision_ledger` evaluate recorded answers with the protocol's
+ * evaluator, the same one every other caller uses, so the outcome and the rule
+ * trace are the same wherever they are computed. `run_decision` applies its
+ * tables with that evaluator too, and its replay form asks no engine either.
  *
  * A decision model travels to the live canvas as a whole document (`emitFull`),
  * as an ERD and a sequence do.
@@ -21,8 +24,11 @@ import { homedir } from "os";
 import { dirname, isAbsolute, join, resolve } from "path";
 import {
   docKindOfPath,
+  envAlias,
   evaluateDecisions,
+  formatDecisionReplay,
   formatDecisionRun,
+  formatDecisionRunRecord,
   formatLedgerReplay,
   isDecisionModelDefinition,
   isDmdfPath,
@@ -35,9 +41,11 @@ import {
   toEngineRequest,
   validateDecisionModel,
   type DecisionModelDefinition,
+  type DecisionTransport,
   type DmdValidationError,
 } from "@miadi/stateloom-protocol";
 import { defaultDecisionOutputPath, renderDecisionToFile, stampedOutputPath } from "@miadi/stateloom-cli/render";
+import { decide, pathBeside, replayRecorded, resolveLedgerPath } from "@miadi/stateloom-cli/decision";
 import { formatNotes } from "./erd.js";
 import { writeFileAtomic } from "./atomicWrite.js";
 
@@ -48,6 +56,22 @@ export interface DecisionHost {
   emitFull(def: DecisionModelDefinition): void;
   /** The refusal for a path outside the permitted document root, if any. */
   outsideRoot(path: string): string | undefined;
+  /** What `run_decision` runs with, when it is not the server's own: a test hands a transport that answers from a file. */
+  runner?: DecisionRunnerHost;
+}
+
+/** What `run_decision` reaches outside the document with. Each is the process's own when omitted. */
+export interface DecisionRunnerHost {
+  /** The transport to the engine, in place of the one built from the binding and the environment's key. */
+  transport?: (def: DecisionModelDefinition) => DecisionTransport;
+  /** Where the engine's key and STATELOOM_AGENT_NAME are read. `process.env` when omitted. */
+  env?: Record<string, string | undefined>;
+  /** The `fetch` the engine's transport sends with. */
+  fetchImpl?: typeof fetch;
+  /** Where `~` leads. */
+  home?: string;
+  /** Who runs a decision when the call does not say: STATELOOM_AGENT_NAME when omitted. */
+  agentName?: string;
 }
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
@@ -419,6 +443,110 @@ export function registerDecisionTools(server: McpServer, host: DecisionHost): vo
         ],
         // Trying other bars is a question, and a different outcome is its answer, not a failure.
         ...(replay.different > 0 && !bars ? { isError: true } : {}),
+      };
+    },
+  );
+
+  server.tool(
+    "run_decision",
+    "Run the active decision model from its document, and write one ledger line. For each group of questions it builds the request, sends it to the decision engine, reads the answers, applies the tables, and appends ONE line to the ledger in the format's own shape: the definition's name, version and the sha256 of the document, each input's sha256 and length, the answers as the engine gave them, each table's outcome and the rule that decided it. This is the one decision tool that asks an engine: a run is paid for, and its key is read from the environment variable the binding names. `values` gives each input's value by name, and `value_files` a file's text for an input (name to path). `by` says who runs it (default STATELOOM_AGENT_NAME) and `subject` what is decided, in a few words. `ledger` is where the line goes (relative to the document, absolute, or under ~); omitted, the document's rulings.ledger. `answers_file` answers from a JSON file in place of the engine ({ answers: { question: … } }, or { groups: { request: { answers } } }), and `dry: true` builds each request and shows its size: neither sends anything, and a dry run writes nothing. An input over the engine's bound (64000 bytes; `max_input_bytes` sets another) stops the one request that carries it: the tables that read its answers take their failure route, the line says why, and the answer is marked as an error. Only the inputs a table reads are kept as values on the line; a text is named by its hash. `replay` takes one or several decision ids instead of values: the answers those runs recorded go through this document's tables again, with no engine asked and nothing written, each compared with the outcome its line recorded. Use it to try a new version of the document on recorded judgment before it is used.",
+    {
+      values: z.record(z.string(), z.unknown()).optional(),
+      value_files: z.record(z.string(), z.string()).optional(),
+      subject: z.string().optional(),
+      by: z.string().optional(),
+      ledger: z.string().optional(),
+      answers_file: z.string().optional(),
+      dry: z.boolean().optional(),
+      model: z.string().optional(),
+      max_input_bytes: z.number().int().positive().optional(),
+      replay: z.union([z.string(), z.array(z.string())]).optional(),
+    },
+    async ({ values, value_files, subject, by, ledger, answers_file, dry, model, max_input_bytes, replay }) => {
+      const def = active(host);
+      if (isRefusal(def)) return def;
+      const doc = host.projectFile();
+      const runner = host.runner ?? {};
+      const home = runner.home ?? homedir();
+      const beside = (path: string): string => pathBeside(doc, path, home);
+
+      if (replay !== undefined) {
+        const ids = Array.isArray(replay) ? replay : [replay];
+        if (!ids.length) return fail("`replay` names no decision id.");
+        if (values || value_files) return fail("A replay takes the answers its run recorded, and no value: call it with `replay` and `ledger` alone.");
+        // The ledger given, else the document's own when that file is there, else its snapshot: the one that is read is one a document may be at.
+        const named = (ledger ? [ledger] : [def.rulings?.ledger, def.rulings?.snapshot]).filter((p): p is string => typeof p === "string" && p !== "").map(beside);
+        const chosen = named.find((p) => existsSync(p)) ?? named[0];
+        const denial = chosen ? host.outsideRoot(chosen) : undefined;
+        if (denial) return fail(denial);
+        const report = replayRecorded({ doc, ids, ledger: chosen, home });
+        if (report.refused) return fail(report.refused);
+        const rest = [
+          report.different ? `${report.different} differ` : "",
+          report.not_replayable ? `${report.not_replayable} cannot be replayed` : "",
+          report.no_outcome ? `${report.no_outcome} recorded no outcome` : "",
+          report.not_found.length ? `${report.not_found.length} not in the ledger` : "",
+        ].filter(Boolean);
+        const text =
+          `${report.replays.map(formatDecisionReplay).join("\n")}\n` +
+          `${report.same} of ${report.asked} recorded run(s) give the outcome their line recorded${rest.length ? `, ${rest.join(", ")}` : ""}\n` +
+          `Ledger ${report.ledger} · no engine was asked and nothing was written` +
+          (report.unreadable.length ? `\n${report.unreadable.length} line(s) are not JSON and were not read: ${report.unreadable.join(", ")}` : "");
+        const only = report.replays.length === 1 ? report.replays[0].run?.run : undefined;
+        return {
+          content: [{ type: "text" as const, text }, ...(only ? [{ type: "text" as const, text: formatDecisionRun(only) }] : [])],
+          ...(report.same === report.asked ? {} : { isError: true }),
+        };
+      }
+
+      // Every file the run reads or writes is one a document may be at.
+      const written = resolveLedgerPath(doc, def, ledger, home);
+      const files = Object.entries(value_files ?? {}).map(([name, path]) => [name, beside(path)] as const);
+      for (const path of [written, answers_file ? beside(answers_file) : null, ...files.map(([, path]) => path)]) {
+        const denial = path ? host.outsideRoot(path) : undefined;
+        if (denial) return fail(denial);
+      }
+      const result = await decide({
+        doc,
+        values,
+        valueArgs: files.map(([name, path]) => `${name}=@${path}`),
+        subject,
+        by: by ?? runner.agentName ?? envAlias("AGENT_NAME", runner.env ?? process.env),
+        ledger: written ?? undefined,
+        answers: answers_file ? beside(answers_file) : undefined,
+        dry,
+        model,
+        maxInputBytes: max_input_bytes,
+        transport: runner.transport?.(def),
+        env: runner.env,
+        fetchImpl: runner.fetchImpl,
+        home,
+        surface: "mcp",
+      });
+      const { record } = result;
+      if (record.refused) return fail(record.refused);
+      const problems = record.problems.map((p) => p.message);
+      if (result.dry) {
+        const lines = result.requests.map((r) =>
+          r.built && !r.note
+            ? `dry: request ${r.group}: ${r.questions.join(", ")} · ${r.request_bytes} bytes, about ${r.estimated_tokens} tokens · nothing was sent`
+            : `dry: request ${r.group}: ${r.questions.join(", ")} · not built: ${r.note ?? "it waits on an answer"}`,
+        );
+        return {
+          content: [
+            { type: "text" as const, text: [...problems, ...lines, "dry: nothing was sent and nothing was written"].join("\n") },
+            { type: "text" as const, text: JSON.stringify(Object.fromEntries(result.requests.filter((r) => r.request).map((r) => [r.group, r.request])), null, 2) },
+          ],
+          ...(record.ok ? {} : { isError: true }),
+        };
+      }
+      const text = [...problems, formatDecisionRunRecord(record), result.written ? `ledger: ${result.ledger}` : (result.write_error ?? "the line was not written")].join("\n");
+      return {
+        content: [
+          { type: "text" as const, text },
+          { type: "text" as const, text: JSON.stringify(record.line, null, 2) },
+        ],
+        ...(record.ok && result.written ? {} : { isError: true }),
       };
     },
   );

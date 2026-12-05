@@ -155,7 +155,21 @@ export type {
 } from "./decision/evaluate.js";
 export { toEngineRequest } from "./decision/engine.js";
 export type { EngineRequest, EngineQuestion, EngineRequestOptions } from "./decision/engine.js";
-export { readLedger, replayLedger, formatLedgerReplay } from "./decision/ledger.js";
+export { readLedger, replayLedger, formatLedgerReplay, formatLedgerReplayRun } from "./decision/ledger.js";
+export { sha256Hex, utf8Bytes } from "./decision/sha256.js";
+export { ENGINE_LIMITS, decisionId, runDecision, formatDecisionRunRecord, replayDecision, formatDecisionReplay } from "./decision/run.js";
+export type {
+  DecisionLedgerLine,
+  DecisionReplay,
+  DecisionRunProblem,
+  DecisionRunProblemCode,
+  DecisionRunRecord,
+  DecisionRunRequest,
+  DecisionTransport,
+  DecisionTransportContext,
+  EngineResponse,
+  RunDecisionOptions,
+} from "./decision/run.js";
 export type {
   LedgerRun,
   LedgerRuling,

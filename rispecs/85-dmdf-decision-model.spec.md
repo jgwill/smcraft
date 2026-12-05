@@ -7,7 +7,7 @@
 **Version**: 0.3
 **Where this file is read**: on `main` too, from 2026-11-28, so the specification is indexed and cited with specs 70 to 84 while it is proposed. The implementation, the first documents and the `stateloom-decision` skill it names are on branch `rispec/85-dmdf-decision-model` (jgwill/smcraft#33) and reach `main` only when that pull request merges.
 **Status**: proposed, with a first working version of what 0.2 specified. Its name, its extension, the questions at the end and every bar's value belong to Guillaume (Episode 121's format circle, Episode 564). It is not merged before he answers them.
-**Implementation**: `bridge-protocol/src/decision/` (types, the rule language, validation, typed answers, the evaluator, the engine request, the ledger replay), `bridge-protocol/src/render/mermaidDecisions.ts`, `bridge-protocol/src/decision/layout.ts`, `scene.ts` and `runMarks.ts` with `bridge-protocol/src/render/svgDecisions.ts` (the drawing every surface shares), `bridge-canvas/src/DecisionCanvas.tsx` and `web/src/components/decision/DecisionWorkspace.tsx` (the designer), `cli/src/render/` (`smcx render`), `bridge-protocol/src/system/` (membership and D008), `mcp/src/decision.ts` (the tools). The designer draws a decision model, and a tour, a spotlight and a mark work on it. It does not change the document yet. What 0.3 adds (triggers and routes, counting per category, the decision instance and its review) is specified and not implemented. `examples/advance-gate/replay-0.3.mjs` replays Episode 564's ledger through the protocol's evaluator and counts it as 0.3 says, so the difference is measured before anything is built.
+**Implementation**: `bridge-protocol/src/decision/` (types, the rule language, validation, typed answers, the evaluator, the engine request, the ledger replay), `bridge-protocol/src/render/mermaidDecisions.ts`, `bridge-protocol/src/decision/layout.ts`, `scene.ts` and `runMarks.ts` with `bridge-protocol/src/render/svgDecisions.ts` (the drawing every surface shares), `bridge-canvas/src/DecisionCanvas.tsx` and `web/src/components/decision/DecisionWorkspace.tsx` (the designer), `cli/src/render/` (`smcx render`), `bridge-protocol/src/system/` (membership and D008), `mcp/src/decision.ts` (the tools). The runner, which executes a decision from its document, is `bridge-protocol/src/decision/run.ts` (`runDecision`, `replayDecision`) and `sha256.ts`, with its transports and its files in `cli/src/decision/`, the command `smcx decide` and the tool `run_decision` (see The runner). It is released in `@miadi/stateloom-protocol` 0.1.18, `@miadi/stateloom-cli` 0.1.9 and `@miadi/stateloom-mcp` 0.6.0. The designer draws a decision model, and a tour, a spotlight and a mark work on it. It does not change the document yet. What 0.3 adds (triggers and routes, counting per category, the decision instance and its review) is specified and not implemented. `examples/advance-gate/replay-0.3.mjs` replays Episode 564's ledger through the protocol's evaluator and counts it as 0.3 says, so the difference is measured before anything is built.
 **First documents**: `examples/advance-gate/advance-gate.dmdf.json`, which is Episode 564's advance gate written to this version, with its ledger of 2026-11-14. The first drawing, written by hand to version 0.1, is kept beside it as `advance-gate.draft-0.1.dmdf.json`.
 **Origin**: jgwill/smcraft#32. Guillaume, 2026-11-14: "I was really thinking about upgrading the factory to support a fourth new type of diagram, which is a decision model that is based on try to represent what you try to do when you use that decision engine to help you choose. So I would have a representation about the decision model ... I'm pretty sure there is a diagram type that enable us to actually represent decisions." Grounded in `miadi-foundation:decision-modelling-notations` (held by Episode 564). Version 0.2 takes what fits from a research report Guillaume sent the Factory on 2026-11-18 and from the Factory's assessment of it (both in Episode 564, `decision-diagram-report-261118/`). Version 0.3 adds what Episode 564 holds as of 2026-11-28 (the gate in live use, its ledger, a second document) and Guillaume's requirement that when a decision is questioned, he and the session that made it can stand in front of the decision diagram together and review how the decision actually happened. A research pass Guillaume commissioned on 2026-11-28, on how multi-agent systems reach decisions with their human, was written for a discussion. It is background here, and a section that draws on it says so.
 
@@ -248,7 +248,7 @@ Steps 1, 2, 5 and 6 are implemented, on one pooled count. Steps 3 and 4 are 0.3'
 
 ### Rulings and the ledger — `rulings`
 
-`rulings.ledger` names the file where each run and each ruling are kept, `snapshot` a copy beside the document, `key` the field of a ruling that names its run, `decision` the person's decision the rulings are the outcome of, `bar_after` the count after which a person may set a bar (study S5). The loom reads the ledger. It never writes it.
+`rulings.ledger` names the file where each run and each ruling are kept, `snapshot` a copy beside the document, `key` the field of a ruling that names its run, `decision` the person's decision the rulings are the outcome of, `bar_after` the count after which a person may set a bar (study S5). The loom reads the ledger. One thing of the loom writes it: the runner appends the line of a run it made (The runner). No tool writes a ruling, and no line is ever changed.
 
 A line of the ledger, in the format's own shape:
 
@@ -262,7 +262,7 @@ A line of the ledger, in the format's own shape:
 
 A ruling counts when it can stand: it names a run the ledger holds and a person's decision of the model, it rules one of that decision's outcomes, and it says who ruled. A ruling that cannot stand, and a withdrawal that finds no ruling, are reported with their line and never counted. When a model has several person's decisions, each ruling line names its own in `decision`, and `rulings.decision` is the one counted against `bar_after`.
 
-Version 0.3 adds to a run's line the document's `sha256`, each input's hash and length, and the route; and to a ruling its `categories` and, when a seat rules a trigger's route, `authorized_by` (The decision instance). Whether callers write that shape is Q7.
+Version 0.3 adds to a run's line the document's `sha256`, each input's hash and length, and the route; and to a ruling its `categories` and, when a seat rules a trigger's route, `authorized_by` (The decision instance). Whether callers write that shape is Q7. The runner writes it, without the route (The runner).
 
 ## Validation Rules
 
@@ -322,7 +322,47 @@ A table's result carries its **rule trace**: each rule tried, in order, whether 
 
 Builds one request, and sends nothing. `state` holds what the questions of one group require, keyed by name, in the document's order. `questions` holds those questions, each with its type, its instructions and its criteria (a noul's `{ true, false }`, a choice's options in the order sent, a score's levels). `options.group` names the request, `options.rotation` turns the options of each question that rotates, `options.optionOrder` gives a recorded order instead, and `options.model` overrides the binding. A value the request needs and does not have is an error: it is not sent as an empty one. A question that waits on another decision finds that decision's result in `values`, like an input.
 
-A provider adapter (sending the request, checking and recording the response) is not part of this version.
+`toEngineRequest` sends nothing. The runner sends what it builds, through a transport (The runner).
+
+## The runner — `runDecision(document, values, { transport, at, by, subject })`
+
+One whole run of a model from its document. It is released in `@miadi/stateloom-protocol` 0.1.18, with `smcx decide` in `@miadi/stateloom-cli` 0.1.9 and `run_decision` in `@miadi/stateloom-mcp` 0.6.0.
+
+1. **The document as it is stored.** `document` is the file's text or its bytes. The run names it by `settings.name`, `settings.version` and the sha256 of those bytes, which is the hash `sha256sum` prints for the file.
+2. **Refused before anything is sent.** A document with an error of the D rules, a value the model has no input for, an input a decision requires and that has no value, or a value that is not of its input's `type`: the run is `refused`, in words. Nothing is sent and there is no line.
+3. **One request per group, through a transport.** For each request the model makes (Engine Call, A question group), the runner builds it with `toEngineRequest` and hands it to the `transport` the caller gave. The transport is the only thing that reaches an engine: the engine's own, a file that answers, or one that only shows the request. A request that waits on another decision is sent once that decision has its value: a noul's yes, a choice's option, a score, a table's outcome.
+4. **Each input is bounded.** The engine refuses a request past its limits with an error for the whole call. So before a request is handed over, each value of its `state` is weighed in UTF-8 bytes against `ENGINE_LIMITS.MAX_INPUT_BYTES` (64000), and the request as JSON against `MAX_REQUEST_BYTES` (256000) and `MAX_QUESTIONS` (64). One over its bound stops that one request, with an error that names the input, its size and the bound. The other requests are still sent.
+5. **A request that fails does not fail the run.** Not sent, refused by the engine, lost, or answered with nothing: its questions are recorded as `null`, the tables that read them take their failure route, and the line says why. `runDecision` never throws.
+6. **The tables.** Applied by `evaluateDecisions`, the one evaluator of every caller.
+7. **One ledger line**, in the format's own shape:
+
+```json
+{ "kind": "decision", "id": "rd-20261204050607089", "at": "…", "by": "…", "subject": "…",
+  "definition": { "name": "RefundDesk", "version": "1.0.0", "sha256": "…" },
+  "inputs": { "message": { "sha256": "…", "length": 97 }, "amount": { "sha256": "…", "length": 2 } },
+  "values": { "amount": 12 },
+  "engine": [ { "group": "desk", "questions": ["asks_refund", "category"], "sent": true, "model": "…", "run_id": "…", "request_bytes": 512 } ],
+  "answers": { "asks_refund": { "type": "noul", "noul": 0.93 }, "within_policy": null },
+  "outcomes": { "handling": "refund" }, "status": { "handling": "decided", "sign_off": "awaiting_owner" }, "rule": { "handling": 1 } }
+```
+
+`inputs` names every input given by the sha256 of its whole value and its length in characters. `values` keeps only the inputs a table reads, so the line replays, and no other text of an input is written. `engine` holds one entry per request: whether it may have left the host, the model that answered, the engine's id for the call, and the `error` when it was not answered. `option_order` is added when a question rotates. `rule` is the rule that decided each table. The `route` of 0.3 is not written: routes are not built. `id` is the capitals of the model's name and the time to the millisecond.
+
+`runDecision` reads no file, no clock and no environment, and writes nothing: the caller gives the transport and the time, and appends the line. The same document, values, answers and time give the same line, byte for byte.
+
+**Replay** — `replayDecision(def, lines, id, { sha256, bars })`. One recorded run, by its id, through the document's tables again: the answers are the line's, and the function takes no transport, so nothing can be asked. It reads a line in the format's own shape and one read through `rulings.record`, with the rulings that name the run, and says whether the document replayed through is the one the run pinned. A new version of a document is tried on recorded judgment this way before it is used.
+
+**On files** — `cli/src/decision/` (`@miadi/stateloom-cli/decision`): the values from `name=value` and `name=@file`, the ledger's path (the one given, else `rulings.ledger`), the append, and two transports. `fileTransport` answers from a JSON file, and nothing leaves the host. `engineTransport` sends one POST per request to the service that issued the key, read from the environment variable `binding.credentials` names. A request is sent once: a timeout or a lost connection is reported and never resent. A run needs a ledger, who runs it, and a key or an answers file before anything is sent.
+
+```bash
+smcx --doc refund-desk.dmdf.json decide message=@message.txt order=@order.txt amount=12 \
+     --subject "the charger" --by <who> --ledger runs.jsonl        # asks the engine, writes one line
+smcx --doc refund-desk.dmdf.json decide … --answers answers.json    # a file answers; nothing is sent
+smcx --doc refund-desk.dmdf.json decide … --dry                     # each request and its size; nothing sent or written
+smcx --doc refund-desk.dmdf.json decide --replay <decision id>… [--ledger runs.jsonl]   # no engine, nothing written
+```
+
+`smcx decide` ends with 0 when the run was made and written or every replay gives what was recorded, 1 when nothing was run, and 3 when the run was written and a request was not answered, or a replay differs. `examples/refund-desk/` is a model with made-up answers to try it on.
 
 ## The ledger replay — `replayLedger(def, lines, { bars })`
 
@@ -423,7 +463,7 @@ Not yet in a system: links as data for a decision's elements, a scenario message
 
 ## MCP Tools
 
-**Check** — `validate_decision_model` (D001 to D007, D009 to D022). **Engine** — `decision_request` returns the request `toEngineRequest` builds, and sends nothing. **Run** — `simulate_decision` runs the model from recorded answers; `replay_decision_ledger` replays a ledger. **By extension** — `set_project_file`, `get_project_file`, `get_definition`, `load_definition`, `render_diagram`, `get_notes` and `set_notes` answer for a decision model when it is the active document. **In a system** — `add_member` takes a `.dmdf.json`, and `check_system` reports D008.
+**Check** — `validate_decision_model` (D001 to D007, D009 to D022). **Engine** — `decision_request` returns the request `toEngineRequest` builds, and sends nothing. **Run** — `simulate_decision` runs the model from recorded answers; `replay_decision_ledger` replays a ledger. **Execute** — `run_decision` runs the model from its document, asks the engine and appends one line to the ledger; with `replay` it takes recorded runs by their ids through the tables and asks nothing (The runner). It is the one tool that asks an engine. From a shell it is `smcx decide`. **By extension** — `set_project_file`, `get_project_file`, `get_definition`, `load_definition`, `render_diagram`, `get_notes` and `set_notes` answer for a decision model when it is the active document. **In a system** — `add_member` takes a `.dmdf.json`, and `check_system` reports D008.
 
 Proposed in 0.1 and not built: `create_decision_model`, `add_input`, `add_knowledge`, `add_decision`, `update_decision`, `remove_decision`, `add_requirement`, `remove_requirement`. A model is written whole with `load_definition`.
 
@@ -492,7 +532,8 @@ A 0.2 document is read, drawn and run under 0.3 as it is. It declares no trigger
 
 ## Not in this version
 
-- A provider adapter, and any call to an engine
+- A second provider: the runner's transport knows the Jev endpoint of the two services that issue its keys. It sends once and does not resend after a rate limit
+- A ruling written by a tool: the runner writes a run's line, and a ruling is still written by its caller
 - Changing a decision model from its drawing: the designer reads it and does not write it
 - A run chosen and drawn in the designer: the marks exist in the protocol, the canvas component and the still image, and the designer has no control for them yet
 - The build tools of 0.1 (a model is loaded whole)

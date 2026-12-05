@@ -417,6 +417,26 @@ export function replayLedger(
   };
 }
 
+/** One replayed run as one line: each recorded outcome beside what the replay gives, then its rulings in force. */
+export function formatLedgerReplayRun(r: LedgerReplayRun): string {
+  const head = `${r.id ?? `line ${r.line}`}`;
+  if (!r.replayable) return `${head}: cannot be replayed, the line lacks ${r.lacks.join("; ")}`;
+  const parts = Object.entries(r.outcomes).map(
+    ([name, o]) => `${name} ${o.replayed ?? `no outcome (${o.status})`}${o.rule ? ` by rule ${o.rule}` : ""}, recorded ${o.recorded}: ${o.same ? "same" : "DIFFERENT"}`,
+  );
+  const many = r.rulings.length > 1;
+  const ruled = r.rulings.length
+    ? r.rulings
+        .map((g) => {
+          const how = Object.entries(g.against).map(([k, v]) => `${v === "same" ? "as" : "against"} ${k}`).join(", ");
+          return ` · ${many ? `${g.decision} ` : ""}ruled ${g.outcome} by ${g.by}${how ? ` (${how})` : ""}`;
+        })
+        .join("")
+    : " · no ruling";
+  const version = r.version_matches === false ? ` · recorded under ${r.version}` : "";
+  return `${head}: ${parts.join("; ") || "no outcome recorded"}${ruled}${version}`;
+}
+
 /** A replay as lines a person can read: the counts, then one line per run. */
 export function formatLedgerReplay(replay: LedgerReplay): string {
   const c = replay.counts;
@@ -429,27 +449,7 @@ export function formatLedgerReplay(replay: LedgerReplay): string {
   if (replay.version_differs) {
     lines.push(`${replay.version_differs} run(s) recorded another version than the document's ${replay.definition.version ?? "(none)"}: their outcomes are compared, and the rules they ran may not be these`);
   }
-  for (const r of replay.runs) {
-    const head = `${r.id ?? `line ${r.line}`}`;
-    if (!r.replayable) {
-      lines.push(`${head}: cannot be replayed, the line lacks ${r.lacks.join("; ")}`);
-      continue;
-    }
-    const parts = Object.entries(r.outcomes).map(
-      ([name, o]) => `${name} ${o.replayed ?? `no outcome (${o.status})`}${o.rule ? ` by rule ${o.rule}` : ""}, recorded ${o.recorded}: ${o.same ? "same" : "DIFFERENT"}`,
-    );
-    const many = r.rulings.length > 1;
-    const ruled = r.rulings.length
-      ? r.rulings
-          .map((g) => {
-            const how = Object.entries(g.against).map(([k, v]) => `${v === "same" ? "as" : "against"} ${k}`).join(", ");
-            return ` · ${many ? `${g.decision} ` : ""}ruled ${g.outcome} by ${g.by}${how ? ` (${how})` : ""}`;
-          })
-          .join("")
-      : " · no ruling";
-    const version = r.version_matches === false ? ` · recorded under ${r.version}` : "";
-    lines.push(`${head}: ${parts.join("; ") || "no outcome recorded"}${ruled}${version}`);
-  }
+  for (const r of replay.runs) lines.push(formatLedgerReplayRun(r));
   const g = replay.rulings;
   const tally = Object.entries(g.against).map(([k, v]) => `${k}: ${v.same} the same, ${v.different} different`).join("; ");
   lines.push(

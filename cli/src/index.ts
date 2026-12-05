@@ -24,6 +24,7 @@ import { serveCommand } from "./commands/serve.js";
 import { openCommand, defaultWebUrl } from "./commands/open.js";
 import { renderCommand } from "./commands/render.js";
 import { presenceCommand } from "./commands/presence.js";
+import { decideCommand } from "./commands/decide.js";
 import { marksAwait, marksList, marksReply, stageControl, stagePlay, stageShow, stageWhere, type StageCtx } from "./commands/stage.js";
 
 const program = new Command();
@@ -149,6 +150,32 @@ program
     const c = ctx();
     await presenceCommand({ doc: c.doc, bridgeUrl: c.bridgeUrl, name: c.name });
   });
+
+// ─── A decision, run from its document (Spec 85) ───────────────────────
+
+const collect = (value: string, earlier: string[]): string[] => [...earlier, value];
+
+program
+  .command("decide [values...]")
+  .description("run a decision from its .dmdf.json: ask the decision engine each group of questions, apply the tables, write one ledger line")
+  .option("--value <name=value>", "an input's value, or name=@file for a file's text (repeatable; the same as a bare name=value)", collect, [])
+  .option("--subject <text>", "what is decided, in a few words")
+  .option("--by <who>", "who runs it (default --name, then STATELOOM_AGENT_NAME)")
+  .option("--ledger <path>", "the .jsonl the line is written to, or read from by --replay (default: the document's rulings.ledger)")
+  .option("--answers <file>", "answer from this JSON file in place of the engine; nothing is sent")
+  .option("--dry", "build each request and show its size; send nothing, write nothing")
+  .option("--model <model>", "the engine's model, in place of the document's binding")
+  .option("--max-input-bytes <n>", "the most one input may weigh (default 64000)", toInt)
+  .option("--replay <id...>", "replay recorded run(s) by decision id through this document's tables; asks no engine, writes nothing")
+  .option("--json", "the whole record as JSON")
+  .action(
+    async (
+      values: string[],
+      opts: { value?: string[]; subject?: string; by?: string; ledger?: string; answers?: string; dry?: boolean; model?: string; maxInputBytes?: number; replay?: string[]; json?: boolean },
+    ) => {
+      process.exitCode = await decideCommand({ ...opts, args: values, doc: resolveDocId(program.opts().doc), name: program.opts().name });
+    },
+  );
 
 // ─── The stage and the marks (Spec 83) ─────────────────────────────────
 
