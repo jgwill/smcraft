@@ -12,7 +12,7 @@ npm install @miadi/stateloom-protocol
 
 ## What it is
 
-Every other stateloom package depends on this one and this one depends on nothing. It holds the shared vocabulary — what a change to a state machine *is* (`PatchOp`), how two definitions differ (`diffDefinition`), how a patch lands (`applyPatchOps`), what goes over the socket (`EV`, the envelopes), where the boxes sit (`autoLayout`), and how a diagram is named on export.
+Every other stateloom package depends on this one and this one depends on nothing. It holds the shared vocabulary — what a change to a state machine *is* (`PatchOp`), how two definitions differ (`diffDefinition`), how a patch lands (`applyPatchOps`), what goes over the socket (`EV`, the envelopes), where the boxes sit (`autoLayout`), and how a diagram is named on export. It also holds the formats of the other drawings with their validators (ERD, sequence, system and decision model), the checks between them, the stage's tours and marks, and the decision model's evaluator and runner.
 
 It is not a client and not a server. It opens no socket, reads no file, and imports nothing from `node:` — which is what lets the browser canvas, the hub, the CLI and the MCP server all agree on the same geometry and the same wire format without any of them pulling the others in.
 
@@ -77,6 +77,10 @@ const doc = envAlias("PROJECT_FILE"); // STATELOOM_PROJECT_FILE ?? SMCRAFT_PROJE
 | Render | `renderMermaid`, `renderAscii`, `renderMermaidEr` |
 | ERD (`.erdf.json`) | `EntityRelationshipDefinition`, `ErdEntity`, `ErdAttribute`, `ErdRelationship`, `ErdNotation`, `isErdDefinition`, `isErdfPath`, `emptyErd`, `validateErd` (E001–E005), `checkLinks` / `checkStateOf` (L001–L004), `addEntity` … `removeRelationship`, `updateEntity`, `updateErdSettings`, `erdAutoLayout`, `erdChenGeometry` |
 | Notes | `collectNotes` — every note in a machine or an ERD, the diagram's own first |
+| Sequence (`.sqdf.json`) | `validateSequence` (S001–S006), `renderMermaidSequence`, `sequenceLayout`, the pure edits `addParticipant` … `removeFragment` |
+| System (`.sysdf.json`) | `checkSystem`, `replayScenario`, `reconcileScenario`, `reconcileSystem`, `systemLinks`, `linksOf` |
+| Stage (Spec 83) | `validateTour`, `resolveTourPaths`, `addMark`, `replyToMark`, `marksWaitingOn`, `machineElementBoxes`, `erdElementBoxes`, `sequenceElementBoxes`, `decisionElementBoxes`, `elementsInRegion`, `formatReview` |
+| Decision model (`.dmdf.json`, Spec 85) | `validateDecisionModel` (D001–D007, D009–D022), `evaluateDecisions`, `toEngineRequest`, `runDecision`, `replayDecision`, `replayLedger`, `renderMermaidDecisions`, `decisionScene` |
 | Export naming | `diagramFileName`, `timeStamp`, `episodeOf` |
 | Environment | `envAlias` |
 

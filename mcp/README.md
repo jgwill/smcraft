@@ -14,7 +14,7 @@ npx -y @miadi/stateloom-mcp
 
 ## What it is
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server over stdio that gives an agent fifteen tools for building a state machine: create it, add states and events and transitions, validate it, generate code or a RISE rispec from it, and draw it. Every mutation persists to a `.smdf.json` file on disk and — when a bridge URL is configured — emits to the live hub, so a human watching the web canvas or a terminal running `smcx watch` sees each edit as the agent makes it.
+A [Model Context Protocol](https://modelcontextprotocol.io) server over stdio that gives an agent 70 tools: 22 for state machines, 10 for ERDs, 14 for sequences, 10 for systems, 9 for the stage and 5 for decision models. For a state machine it can create it, add states and events and transitions, validate it, generate code or a RISE rispec from it, and draw it. Every mutation persists to a `.smdf.json` file on disk and — when a bridge URL is configured — emits to the live hub, so a human watching the web canvas or a terminal running `smcx watch` sees each edit as the agent makes it.
 
 It is not the state machine engine (`@miadi/stateloom-engine` runs the machines) and not the hub (`@miadi/stateloom` sequences the live document). This is the agent-facing surface, sitting beside the human-facing ones on the same file.
 
@@ -108,6 +108,11 @@ outside the root. `generate_code` writes only to a temporary directory. Note tha
 | `add_event` | Add an event to an event source |
 | `add_transition` | Add a transition from a state, triggered by an event |
 | `remove_state` | Remove a state |
+| `remove_transition` | Remove one transition from a state, by event (and target) |
+| `add_object` | Declare what the machine is constructed with: an instance and its class |
+| `update_state` | Change a state's description, kind or prompt in place |
+| `update_event` | Change an event's description in place |
+| `set_prompt` | What an agent resolves while the machine is in that state; engines ignore it |
 | `get_definition` | Return the whole definition as JSON |
 | `load_definition` | Replace the definition from JSON |
 | `list_states` | Every state with its kind and transitions |
@@ -116,7 +121,7 @@ outside the root. `generate_code` writes only to a temporary directory. Note tha
 | `generate_code` | Emit Python or TypeScript from the definition |
 | `generate_rispec` | Emit a RISE rispec in markdown, folding in the source PDE's intent when the SMDF carries one |
 | `render_diagram` | Draw the machine as `png`, `svg`, `mermaid` or `ascii`, write it beside the document, and hand a `png` back inside the tool result so the agent sees what it designed |
-| `set_project_file` | Re-point the loom at another document mid-session — a `.smdf.json` or a `.erdf.json`; disk target and live room both move |
+| `set_project_file` | Re-point the loom at another document mid-session — a `.smdf.json`, `.erdf.json`, `.sqdf.json`, `.sysdf.json` or `.dmdf.json`; disk target and live room both move |
 | `get_project_file` | The active document path, whether it exists, and bridge status |
 | `get_notes` | Every note in the active document in one call — the diagram's own first, then each shape that has one |
 | `set_notes` | Save (or, with an empty string, clear) working notes on the diagram or on one state / entity. Kept in the document for whoever opens it next; ignored by engines and codegen |
@@ -139,13 +144,21 @@ state-machine tools refuse to write a machine over it.
 
 Format and rules: [Spec 80 — ERDF](https://github.com/jgwill/smcraft/blob/main/rispecs/80-erdf-format.spec.md).
 
+### Sequences
+
+A usage scenario in a sibling `.sqdf.json`: `create_sequence`, `add_participant`, `update_participant`, `rename_participant`, `move_participant`, `remove_participant`, `add_message`, `update_message`, `remove_message`, `move_message`, `add_fragment`, `add_fragment_message`, `remove_fragment`, `validate_sequence` (S001–S006). Format: [Spec 81 — SQDF](https://github.com/jgwill/smcraft/blob/main/rispecs/81-sqdf-format.spec.md).
+
+### Systems
+
+The drawings as one system in a `.sysdf.json`: `create_system`, `add_member`, `remove_member`, `add_actor`, `remove_actor`, `set_reconcile_mode`, `check_system`, `replay_scenario`, `reconcile_scenario`, and `show`, which points the canvases open on the system at a member and an element. Format: [Spec 82 — SYSDF](https://github.com/jgwill/smcraft/blob/main/rispecs/82-sysdf-system.spec.md).
+
 ### Decision models
 
 The same server reads a **decision model** in a sibling `.dmdf.json`
-([Spec 85 — DMDF](https://github.com/jgwill/smcraft/blob/main/rispecs/85-dmdf-decision-model.spec.md), proposed):
+([Spec 85 — DMDF](https://github.com/jgwill/smcraft/blob/main/rispecs/85-dmdf-decision-model.spec.md)):
 what a decision engine is asked, the table that decides from its answers, and the person who
 rules. While one is active, `get_definition`, `load_definition`, `render_diagram` (mermaid, to
-`<name>.dmd.mmd`), `get_notes` and `set_notes` answer for it. One tool calls an engine,
+`<name>.dmd.mmd`; svg or png when asked, `<name>.dmd.svg` or `.dmd.png`), `get_notes` and `set_notes` answer for it. One tool calls an engine,
 `run_decision`. The others ask nothing.
 
 | Tool | What it does |

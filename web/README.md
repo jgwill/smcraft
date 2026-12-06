@@ -1,3 +1,11 @@
+# stateloom web designer (source)
+
+The source of the designer published as `@miadi/stateloom-web` (the prebuilt package is
+`../web-dist/`). A `?doc=` path opens by its extension: a `.smdf.json` in the state designer, a
+`.erdf.json` in the ERD workspace, a `.sqdf.json` in the sequence workspace, a `.sysdf.json` as
+the system map, and a `.dmdf.json` in the decision workspace, which draws the model and does not
+edit it yet (Spec 85). The stage (Spec 83) and the Talk dock (Spec 84) sit on every board.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
