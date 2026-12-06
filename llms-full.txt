@@ -1,6 +1,6 @@
 # Stateloom (repository SMCraft) — Full Reference
 
-> The drawing loom of the Miadi Factory. An agent and a person draw one system as linked documents: its data (`.erdf.json`), its behaviours as hierarchical state machines (`.smdf.json`), the usage scenarios that walk through them (`.sqdf.json`) and the system that joins them (`.sysdf.json`), with a decision model (`.dmdf.json`) proposed as the fourth kind of drawing. Every document is read by one engine, code generator, MCP server, terminal CLI, socket.io hub and browser canvas, so an agent, a person at a shell and a person at a canvas can edit the same document while it is open, and each sees the others' edits arrive.
+> The drawing loom of the Miadi Factory. An agent and a person draw one system as linked documents: its data (`.erdf.json`), its behaviours as hierarchical state machines (`.smdf.json`), the usage scenarios that walk through them (`.sqdf.json`) and the system that joins them (`.sysdf.json`), and a decision model (`.dmdf.json`), the fourth kind of drawing. Every document is read by one engine, code generator, MCP server, terminal CLI, socket.io hub and browser canvas, so an agent, a person at a shell and a person at a canvas can edit the same document while it is open, and each sees the others' edits arrive.
 
 **Engine (npm):** `@miadi/stateloom-engine` 0.4.4 — renamed from `smcraft`, which is deprecated on npm — parser, validator, runtime, SMDF interpreter, TypeScript codegen
 **Engine (PyPI):** `miadi-stateloom-engine` 0.2.1 — the Python twin, Python codegen, CLI `smcg`
@@ -8,13 +8,14 @@
 **Client:** `@miadi/stateloom-client` 0.1.4 — `emitView` / `on('view')`, `joinStage`, `emitStep` / `emitLoad` / `emitControl` / `emitContext` / `emitMarks`
 **Hub:** `@miadi/stateloom` 0.1.8 — bin `smcraft-bridge`; relays `view:show`, stage rooms and marks, `GET /stage/<name>`; a live step leaves the stage after `STATELOOM_STAGE_STEP_TTL_MS` (10 min)
 **React:** `@miadi/stateloom-react` 0.1.11 — `useStage`, `createTakeRecorder`, `createCompanionThread`, `replyTour`
-**Canvas:** `@miadi/stateloom-canvas` 0.1.11 — `<StateMachineCanvas>`, `<EntityRelationshipCanvas>` and `<SequenceCanvas>`, the design surfaces as mountable components; `<StageOverlay>`, `<StageCaption>`, the mark cards, `<CompanionDock>`, drawn icons
+**Canvas:** `@miadi/stateloom-canvas` 0.1.11 — `<StateMachineCanvas>`, `<EntityRelationshipCanvas>`, `<SequenceCanvas>` and `<DecisionCanvas>` (with `<DecisionLegend>`), the design surfaces as mountable components; `<StageOverlay>`, `<StageCaption>`, the mark cards, `<CompanionDock>`, drawn icons
 **CLI:** `@miadi/stateloom-cli` 0.1.9 — bin `smcx`; `smcx stage`, `smcx marks`, `smcx decide`
 **MCP:** `@miadi/stateloom-mcp` 0.6.0 — bins `stateloom-mcp`, `smcraft-mcp`; 70 tools: 22 state-machine, 10 ERD, 14 sequence, 10 system, 9 stage, 5 decision
 **Skills:** `@miadi/stateloom-skills` 0.6.1 — bin `stateloom`
 **Designer:** `web/` — `"private": true`; its prebuilt standalone build ships as `@miadi/stateloom-web` 0.4.0, bin `stateloom-web`
 **Framework:** RISE 2.3.0 (Reverse-engineer → Intent-extract → Specify → Export). Since 2.3.0 a new specification is written with its drawings, listed by one `.sysdf.json`. The loom is where they are drawn and checked. Where this goes: <https://llms.jgwill.com/llms-rise-framework.txt> § Toward 3.0, jgwill/llms-txt#48, and the loom's part jgwill/smcraft#35
-**RISE Specs:** 70–84, and 85 (the decision model) proposed on jgwill/smcraft#33
+**Codename:** Weaverbird, the whole product, since 2026-12-02 (RISE 2.4.0, § Weaverbird)
+**RISE Specs:** 70–85; 85 (the decision model) merged in jgwill/smcraft#33, its runner in jgwill/smcraft#39
 **Capabilities:** `.miadi/capabilities.jsonl`, read by `@medicine-wheel/developer-repository-mapping`; addresses `miadi-capability://jgwill/smcraft/<kind>/<name>`
 **Claude Code plugin:** `miadi-stateloom` in jgwill/miadi-orchestration-kit
 **Repository:** https://github.com/jgwill/smcraft
@@ -32,17 +33,17 @@
 | entity-relationship diagram | `.erdf.json` | 80 | the data the behaviours act on; crow's foot or Chen is the viewer's choice | E001–E005, L001–L004 | released |
 | sequence | `.sqdf.json` | 81 | a usage scenario: participants, messages that fire events, carry entities and name the state that follows, alt / opt / loop fragments | S001–S006 | released |
 | system | `.sysdf.json` | 82 | which drawings belong together and the actors they share | Y001–Y004, L005–L009 | released; replay and reconcile run over it |
-| decision model | `.dmdf.json` | 85 | a decision: inputs, the questions a decision engine answers, the table that combines them, the person who rules, the authority it answers to | D001–D022 on the branch | proposed on jgwill/smcraft#33 (branch `rispec/85-dmdf-decision-model`), not merged; no tool on `main` reads it |
+| decision model | `.dmdf.json` | 85 | a decision: inputs, the questions a decision engine answers, the table that combines them, the person who rules, the authority it answers to | D001–D022 | released: 5 MCP tools, `smcx decide`, `smcx render`, the designer's drawing (not yet editable); what 0.3 adds is specified, not built |
 
 A system is not a fifth kind: it lists the drawings of the other kinds and is checked as their sum. Beside the drawings sit a tour (`<name>.tour.json`, T001–T009) an agent plays on a person's canvas and the marks (`<drawing>.marks.json`) a person leaves on any drawing (Spec 83).
 
 ### In the Miadi Factory
 
-The Factory keeps agent work inspectable and revisitable: each piece stays connected to the question that started it, the session trace, the evidence, the criteria it was held to and a person's judgment of it. The loom is where that work is drawn and where a person and the agent that made it look at the same element. Chronicle episodes keep their drawings at `<episode>/diagrams/<name>.<kind>.json` (`STATELOOM_CHRONICLE_ROOT` admits them to the canvas). `examples/wave-count/` is Episode 140's wave count as a system. `examples/decision-gate/` draws a typed decision inside an agent lane, from the Jev study; Episode 564 holds that study and the advance gate the decision model was first written for.
+The Factory keeps agent work inspectable and revisitable: each piece stays connected to the question that started it, the session trace, the evidence, the criteria it was held to and a person's judgment of it. The loom is where that work is drawn and where a person and the agent that made it look at the same element. Chronicle episodes keep their drawings at `<episode>/diagrams/<name>.<kind>.json` (`STATELOOM_CHRONICLE_ROOT` admits them to the canvas). `examples/wave-count/` is Episode 140's wave count as a system. `examples/decision-gate/` draws a typed decision inside an agent lane, from the Jev study; Episode 564 holds that study and the advance gate the decision model was first written for. `examples/advance-gate/` is that gate as a `.dmdf.json` with its ledger; `examples/refund-desk/` is a made-up model to try the runner on.
 
 ### In RISE
 
-RISE 2.3.0 (2026-11-26): a new specification is written with its drawings, one or more of each kind that applies, listed by one `<topic>.sysdf.json` beside the prose, and the spec names in its first lines the system and the capability it draws. RISE 3.0, drafted on jgwill/llms-txt#48, binds the prose and the system as one model named from both sides, and has four open decisions (D1–D4): which side is trusted when the prose and an executed drawing differ, flat files or a `drawings/` folder, whether a decision model joins a system (Q3 of jgwill/smcraft#32), and an `#Element` fragment on `rise://` addresses. The loom's part: jgwill/smcraft#35 (a system's `binding` to its spec, a role per member, checks Y006, Y007 and B001–B003, `generate_rispec` writing into the topic folder) and jgwill/smcraft#32 (the decision model). The text: <https://llms.jgwill.com/llms-rise-framework.txt>, *Toward 3.0*.
+RISE 2.3.0 (2026-11-26): a new specification is written with its drawings, one or more of each kind that applies, listed by one `<topic>.sysdf.json` beside the prose, and the spec names in its first lines the system and the capability it draws. RISE 3.0, drafted on jgwill/llms-txt#48, binds the prose and the system as one model named from both sides, and has four open decisions (D1–D4): which side is trusted when the prose and an executed drawing differ, flat files or a `drawings/` folder, whether a decision model joins a system (Q3 of jgwill/smcraft#32; the loom admits it today, by one entry in `MEMBER_KINDS`), and an `#Element` fragment on `rise://` addresses. The loom's part: jgwill/smcraft#35 (a system's `binding` to its spec, a role per member, checks Y006, Y007 and B001–B003, `generate_rispec` writing into the topic folder) and jgwill/smcraft#32 (the decision model). The text: <https://llms.jgwill.com/llms-rise-framework.txt>, *Toward 3.0*.
 
 ### In the Medicine Wheel: a capability and the system that draws it
 
@@ -50,7 +51,7 @@ The Factory consumes the `@medicine-wheel/*` suite. `@medicine-wheel/developer-r
 
 So the path an agent can walk is: a capability's address → its specification → the system that draws it → the drawings, opened on the canvas with `set_project_file` → and back.
 
-This repository's own file lists 10 packages, 7 commands and 14 skills. The decision model's skill (`stateloom-decision`) is at stage `specified`, pinned to rispec 85 on its branch. smcraft's rispecs 70–84 predate RISE 2.3.0 and have no systems of their own yet, so its capabilities carry `specifications` and no `systems`.
+This repository's own file lists 10 packages, 7 commands and 14 skills. It still lists the decision model's skill (`stateloom-decision`) at stage `specified`, stated on 2026-11-29; the skill has shipped since `@miadi/stateloom-skills` 0.6.0, with the runner since 0.6.1. smcraft's rispecs 70–84 predate RISE 2.3.0 and have no systems of their own yet, so its capabilities carry `specifications` and no `systems`.
 
 ```bash
 npx -y @medicine-wheel/developer-repository-mapping capabilities show      # in a clone of this repository
@@ -128,7 +129,7 @@ smcraft/
 ├── bridge-react/          # npm: @miadi/stateloom-react 0.1.11
 │   └── src/               # session.ts, useSmcraftBridge.ts, autoLayout.ts, viewport.ts
 ├── bridge-canvas/         # npm: @miadi/stateloom-canvas 0.1.11
-│   └── src/               # StateMachineCanvas.tsx, EntityRelationshipCanvas.tsx, SequenceCanvas.tsx,
+│   └── src/               # StateMachineCanvas.tsx, EntityRelationshipCanvas.tsx, SequenceCanvas.tsx, DecisionCanvas.tsx,
 │                          # the stage overlay, captions and mark cards,
 │                          # drill.ts, theme.ts + styles.css — every colour a --slc-* var
 ├── cli/                   # npm: @miadi/stateloom-cli 0.1.9 — bin smcx
@@ -137,12 +138,12 @@ smcraft/
 │   └── src/               # server.ts (22 state-machine tools, 1 resource, 1 prompt),
 │                          # erd.ts (10), sequence (14), system (10), stage (9), decision.ts (5), projectSwitch.ts
 ├── skills-cli/            # npm: @miadi/stateloom-skills 0.6.1 — bin stateloom
-├── skills/                # the thirteen skill sources the CLI installs
+├── skills/                # the fourteen skill sources the CLI installs
 ├── web/                   # source PRIVATE — the designer app (Next.js)
 ├── web-dist/              # npm: @miadi/stateloom-web 0.4.0 — web/'s prebuilt standalone build
 ├── docker/, Dockerfile    # jgwill/stateloom — the whole loom behind one port
 ├── scripts/live-loop.sh   # one absolute source of truth for the live loop
-├── examples/              # machines, ERDs, sequences and systems (wave-count/, decision-gate/)
+├── examples/              # machines, ERDs, sequences and systems (wave-count/, decision-gate/, advance-gate/, refund-desk/)
 ├── rispecs/               # RISE specifications 70–84
 ├── .miadi/capabilities.jsonl   # what this repository provides, read by the repository mapping
 ├── pnpm-workspace.yaml    # declares the package folders for that scan; no build uses pnpm
@@ -411,6 +412,16 @@ A `.sysdf.json` names the members of one system (ERDs, machines, sequences — n
 **The view** — `ViewEnvelope { docId, member?, focus?, origin, note? }` over `view:show`: the hub relays it to the system file's room and keeps nothing; the sender need not have joined; the token is checked as on join. `emitView` and `on('view')` in `@miadi/stateloom-client`.
 
 Worked example: `examples/wave-count/` — the Episode 140 wave count: 0 errors, and two L008 warnings that are known and intended.
+
+---
+
+## 2e. DMDF — the decision model
+
+A `.dmdf.json` states one decision an agent makes more than once: its **inputs** (facts the host records), the **questions** a decision engine answers about them (typed: `noul`, `choice`, `score`), grouped by request, the **tables** that decide from the answers (a hit policy, rules in the format's rule language, bars, a failure route), the **person** whose decision is a ruling, the **authority** it answers to, and `rulings.ledger`, the file where each run is kept. Rules D001–D007 and D009–D022 check the document; D008 checks it inside a system.
+
+**Run.** `runDecision` builds one request per group, hands it to a transport, applies the tables with `evaluateDecisions` and returns one ledger line that names the document by version and sha256. `smcx decide` and the MCP tool `run_decision` run it from the file; `--answers` answers from a file and sends nothing, `--dry` shows each request and its size. **Replay.** `replayDecision` takes one recorded run through the tables again and `replayLedger` every run of a ledger; neither asks an engine.
+
+From `@miadi/stateloom-protocol`: `validateDecisionModel`, `evaluateDecisions`, `toEngineRequest`, `runDecision`, `replayDecision`, `replayLedger`, `renderMermaidDecisions`, `decisionScene`, `decisionElementBoxes`. From `@miadi/stateloom-canvas`: `<DecisionCanvas>`, `<DecisionLegend>`. The designer opens a `.dmdf.json` as a drawing that a step, a tour and a mark work on; it does not edit the document yet. Examples: `examples/advance-gate/`, `examples/refund-desk/`. Full spec: [Spec 85 — DMDF](./rispecs/85-dmdf-decision-model.spec.md)
 
 ---
 
@@ -825,11 +836,15 @@ smcx render [--as svg|png|mermaid|ascii] [--out path|-] [--scale n]
             [--theme dark|light] [--title text] [--stamp] [--open]
 smcx open [--web url]
 smcx presence
+smcx stage show|play|control|where …                (Spec 83)
+smcx marks [--all] [--json] | marks await | marks reply <id>
+smcx decide [name=value | name=@file]... [--subject t] [--by who] [--ledger f] [--answers f] [--dry]
+smcx decide --replay <id>... [--ledger f]
 ```
 
 Every mutation is **durable-first**: persist to disk, then emit to the hub. The order matters — it means a mutation issued while the hub is down is still a real edit, and the hub's own file watcher will pick it up when it returns.
 
-`render` reads the durable `.smdf.json` straight off disk: no hub, no browser, no agent needed. It prints the absolute path it wrote.
+`render` reads the durable `.smdf.json` straight off disk (a `.dmdf.json` too, as svg, png or mermaid): no hub, no browser, no agent needed. It prints the absolute path it wrote.
 
 ### 5.6 `@miadi/stateloom-canvas` 0.1.11 — the boards as components
 
@@ -965,11 +980,15 @@ The active document's type is its extension. `set_project_file` takes a `.smdf.j
 
 ### Sequence tools — the scenarios
 
-`set_project_file` also takes a `.sqdf.json` and a `.sysdf.json`; the state and ERD tools refuse to write over either. `create_sequence(namespace, name, description?, path?, overwrite?)` (makes it active) · `add_participant(name, actor? | service? | object?, holds?, description?, at?)` · `update_participant` · `rename_participant(name, to)` · `move_participant(name, to)` · `remove_participant` · `add_message(from, to, label, event?, carries?, state?, machine?, optional?, reply?, at?)` · `update_message(ref, …)` · `remove_message(ref)` · `move_message(ref, to)` · `add_fragment(kind, label, after, messages?)` · `add_fragment_message(fragment, …)` · `remove_fragment(fragment)` · `validate_sequence()`. Refs are `"9"` / `"f1.2"`; `at`, `to` and fragment numbers count from 1. When the sequence belongs to a system, every edit ends with one reconcile line: in `propose` mode the count of changes proposed, in `auto` mode what was applied.
+`set_project_file` also takes a `.sqdf.json`, a `.sysdf.json` and a `.dmdf.json`; the state and ERD tools refuse to write over any of them. `create_sequence(namespace, name, description?, path?, overwrite?)` (makes it active) · `add_participant(name, actor? | service? | object?, holds?, description?, at?)` · `update_participant` · `rename_participant(name, to)` · `move_participant(name, to)` · `remove_participant` · `add_message(from, to, label, event?, carries?, state?, machine?, optional?, reply?, at?)` · `update_message(ref, …)` · `remove_message(ref)` · `move_message(ref, to)` · `add_fragment(kind, label, after, messages?)` · `add_fragment_message(fragment, …)` · `remove_fragment(fragment)` · `validate_sequence()`. Refs are `"9"` / `"f1.2"`; `at`, `to` and fragment numbers count from 1. When the sequence belongs to a system, every edit ends with one reconcile line: in `propose` mode the count of changes proposed, in `auto` mode what was applied.
 
 ### System tools — the drawings as one system
 
 `create_system(namespace, name, description?, path?, members?)` · `add_member(path)` (stored relative to the system file when beneath it) · `remove_member` · `add_actor(name, kind, description?, wheelNode?)` · `remove_actor` · `set_reconcile_mode(mode)` · `check_system(system?)` — issues by rule, errors first, each machine's own V rules included, then one replay line per path · `replay_scenario(sequence?, system?)` · `reconcile_scenario(sequence?, system?, apply?)` — a dry run by default; `apply: true` writes each changed machine and patches its room, writes ERDs and the system and sends them whole · `show(member?, focus?, note?, system?)` — the canvases open on the system switch member and select the element. The system a tool acts on: the argument, else the active system, else the last one used, else a `.sysdf.json` beside the active document that lists it. `generate_rispec` with a system active writes one rispec: data, behaviour per machine, each scenario path as a Creative Advancement Scenario, and L008 findings and open items as questions.
+
+### Decision tools — a decision model run from its document
+
+`validate_decision_model()` (D001–D007, D009–D022) · `decision_request(values, …)` — the engine's request, built and not sent · `simulate_decision(answers, …)` · `replay_decision_ledger(ledger?, …)` · `run_decision(values?, value_files?, subject?, by?, ledger?, answers_file?, dry?, model?, max_input_bytes?, replay?)` — runs the model from its document, sends one request per group to the decision engine and appends one ledger line; with `replay` it takes recorded runs through the tables and asks nothing. Spec 85. `run_decision` is the one tool that asks an engine; from a shell it is `smcx decide`.
 
 ### Stage tools — showing the work, reading the pointing
 
@@ -997,7 +1016,7 @@ npx -y @miadi/stateloom-skills skills install --all
 
 `install` copies a ready-to-use `SKILL.md` into `.claude/skills/`, so an agent that has never seen this system arrives already knowing how to drive it. The sources live in `./skills/` in this repository and are synced into the package at build/pack time.
 
-Thirteen skills, one per surface of the system:
+Fourteen skills, one per surface of the system:
 
 - `stateloom-setup` — stand it all up from nothing
 - `stateloom-docker` — the same loom as one container image behind one port
@@ -1005,6 +1024,7 @@ Thirteen skills, one per surface of the system:
 - `stateloom-erd` — design the data beside the machines: a `.erdf.json` entity-relationship diagram, its rules, `check_links` against the machines, `stateOf`, and the two notations that are a view and never data
 - `stateloom-sequence` — tell a usage scenario in a `.sqdf.json`: participants, messages that fire a machine's events, carry entities and name the state that follows, and fragments with their branch point
 - `stateloom-system` — the drawings as one system: `check_system`, the replay, reconcile in `propose` or `auto` mode, `show` to point the canvas, and one rispec from a whole system
+- `stateloom-decision` — write, check, draw, run and replay a decision model (`.dmdf.json`, Spec 85): `run_decision` or `smcx decide` asks the engine and writes one ledger line; a replay asks nobody
 - `stateloom-stage` — show the work on the person's canvas as a step or a tour, and read and answer the marks they leave on any drawing (Spec 83)
 - `stateloom-live-loop` — agent and human on one board
 - `stateloom-render` — draw it, from any of the three surfaces
@@ -1015,7 +1035,7 @@ Thirteen skills, one per surface of the system:
 
 The package also exports `@miadi/stateloom-skills/catalog` for programmatic access to the skill list.
 
-In Claude Code the nine design skills also arrive with the kit plugin `miadi-stateloom` (§0), together with the MCP server. The skills here are canonical; the plugin's are copies.
+In Claude Code the ten design skills also arrive with the kit plugin `miadi-stateloom` (§0), together with the MCP server. The skills here are canonical; the plugin's are copies.
 
 ---
 
@@ -1023,7 +1043,7 @@ In Claude Code the nine design skills also arrive with the kit plugin `miadi-sta
 
 ### Three surfaces, one board
 
-- **CLI** — `smcx render` reads the durable `.smdf.json` off disk and prints the absolute path it wrote. No hub, no browser, no agent.
+- **CLI** — `smcx render` reads the durable `.smdf.json` (or a `.dmdf.json`: svg, png or mermaid) off disk and prints the absolute path it wrote. No hub, no browser, no agent.
 - **MCP** — `render_diagram` writes the same file and hands the picture back inside the tool result.
 - **Web designer** — the format picker beside 📥 exports PNG, JPEG, SVG, Mermaid (`.mmd`) or Markdown (`.md`, the same graph inside a ```` ```mermaid ```` fence).
 
@@ -1268,6 +1288,9 @@ Next.js 16 (App Router), React 19 with the React Compiler, Zustand 5, SVG canvas
 ### The ERD workspace
 A document ending in `.erdf.json` opens a different workspace, decided before either designer mounts (`?doc=`, or the serving process's default document). It shares what is underneath — the file API, the hub room keyed by the resolved path, the canvas package — and none of the store: an ERD has no state tree, no events and no PatchOps. Every edit is written to disk and then pushed whole, because the agent's MCP tools read the file before each of their own edits. The header is one row at every width with a ▤ / ◇ notation switch; zoom, fit and a padlock float on the board (locked, a drag on a shape pans instead of moving it — the default on a touch screen); status is a line over the board's corner. On a phone the panel is a bottom sheet behind a four-tab dock (Entities, Relations, Notes, Issues) whose handle drags: down to close, up to grow, a tap to toggle. "Check links" runs L001–L004 against every machine beside the document; an attribute with `stateOf` shows a ◉ that opens its machine. Both designers keep notes on the diagram and on each shape.
 
+### The decision workspace
+A `.dmdf.json` opens the decision workspace (`components/decision/DecisionWorkspace.tsx`), laid out as the ERD's. It shares the file API, the hub room and the stage layer, and none of the store. The board is `<DecisionCanvas>`. Every element answers to its focus name (`input:x`, `decision:band`, `rule:band.2`), which is the selection, the `focus=` of the URL and what the stage lights, so a step, a tour, a spotlight and a mark work on it. It shows the document and does not edit it yet.
+
 ### Store
 A Zustand store holds the definition, layout (positions + viewport), `docPath`, selection, undo/redo history, validation errors, canvas mode, the drill-down breadcrumb (`navigationPath` / `currentParent`), the generated-code cache, and the two live fields — `activeStates` from a running machine and `presence` from the hub. Granular actions map one-to-one onto the PatchOp vocabulary, which is what lets a local edit and a remote patch take the same path into the document. Hand-dragged positions are remembered per document in `localStorage` (`lib/layoutMemory.ts`), and only where they deviate from what `autoLayout` derives — so ⤢ Arrange writes nothing and an improved layout algorithm still reaches a returning user.
 
@@ -1275,7 +1298,7 @@ A Zustand store holds the definition, layout (positions + viewport), `docPath`, 
 
 ## 13. RISE Specifications
 
-Under RISE 2.3.0 a specification in any repository is written with its drawings, and those drawings are made here: SMDF (Spec 70), ERDF (Spec 80), SQDF (Spec 81, `rispecs/81-sqdf-format.spec.md`), and one SYSDF system listing them (Spec 82, `rispecs/82-sysdf-system.spec.md`). What a system will carry so it names the spec it draws (a binding, a role per member, checks between prose and drawings, an export written into the topic folder) is jgwill/smcraft#35. It is proposed, not built.
+Under RISE 2.3.0 a specification in any repository is written with its drawings, and those drawings are made here: SMDF (Spec 70), ERDF (Spec 80), SQDF (Spec 81, `rispecs/81-sqdf-format.spec.md`), DMDF for a decision the spec describes and an agent makes more than once (Spec 85, `rispecs/85-dmdf-decision-model.spec.md`), and one SYSDF system listing them (Spec 82, `rispecs/82-sysdf-system.spec.md`). What a system will carry so it names the spec it draws (a binding, a role per member, checks between prose and drawings, an export written into the topic folder) is jgwill/smcraft#35. It is proposed, not built.
 
 **[70 — SMDF Format](./rispecs/70-smdf-format.spec.md)** — schema, state types (leaf, composite, final, history, parallel, root), validation V001–V014, JSON primary with XML legacy. The canonical representation every package consumes.
 
@@ -1307,14 +1330,14 @@ Under RISE 2.3.0 a specification in any repository is written with its drawings,
 
 **[84 — Talking on the Canvas](./rispecs/84-talking-on-the-canvas.spec.md)** — a take recorded about a drawing into a Mia episode companion, and the reply played as a tour while its voice plays.
 
-**[85 — DMDF, the decision model](./rispecs/85-dmdf-decision-model.spec.md)** (proposed) — the specification is on `main`; its implementation is on branch `rispec/85-dmdf-decision-model` (jgwill/smcraft#33, issue jgwill/smcraft#32): inputs, questions a decision engine answers, tables, the person who rules, authority before scoring, the decision instance pinned to the version it ran on and reviewed on its drawing. Not merged before Guillaume answers its questions.
+**[85 — DMDF, the decision model](./rispecs/85-dmdf-decision-model.spec.md)** — inputs, questions a decision engine answers, tables, the person who rules, the runner (`smcx decide`, `run_decision`) and the replay. Specified in 0.3 and not built: authority before scoring, the decision instance pinned to the version it ran on and reviewed on its drawing. Merged in jgwill/smcraft#33 (issue jgwill/smcraft#32) at Guillaume's word of 2026-12-03, the runner in jgwill/smcraft#39. Q1–Q7 stay open for him.
 
 ---
 
 ## 14. KINSHIP Relationships
 
 ### Identity
-Stateloom (repository SMCraft) is the **drawing loom of the Miadi Factory**. It does not trade, analyze or decide. It is where a system's data, behaviours, scenarios and, once released, decisions are drawn, checked against each other and run, and where a person and an agent look at the same drawing.
+Stateloom (repository SMCraft) is the **drawing loom of the Miadi Factory**. It does not trade, analyze or decide. It is where a system's data, behaviours, scenarios and decisions are drawn, checked against each other and run, and where a person and an agent look at the same drawing.
 
 ### In the Miadi Factory
 - **jgwill/Miadi** — the Factory. Chronicle episodes keep their drawings under `<episode>/diagrams/`; `rispecs/spec-system-binding/` proposes how a spec and its system bind (RISE 3.0, D1–D4).

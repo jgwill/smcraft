@@ -1,8 +1,12 @@
 # @miadi/stateloom-canvas
 
 The stateloom design surfaces, as components anyone can mount: `<StateMachineCanvas>` for
-a `.smdf.json` state machine and `<EntityRelationshipCanvas>` for a `.erdf.json`
-entity-relationship diagram.
+a `.smdf.json` state machine, `<EntityRelationshipCanvas>` for a `.erdf.json`
+entity-relationship diagram, `<SequenceCanvas>` for a `.sqdf.json` sequence and
+`<DecisionCanvas>` (with `<DecisionLegend>`) for a `.dmdf.json` decision model. Over any of
+them go the stage's parts (Spec 83): `<StageOverlay>`, `<StageCaption>` and the mark cards
+(`<MarkComposer>`, `<MarkThread>`, `<MarksPanel>`, `<MarkNotice>`), and `<CompanionDock>` for
+talking on the canvas (Spec 84).
 
 This is the stateloom designer's board with its store taken out: pan, zoom,
 drill into composites, drag boxes, routed edges, settled event labels, touch

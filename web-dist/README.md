@@ -26,9 +26,15 @@ shapes so a drag only moves the view. Both designers keep **notes** on the diagr
 each shape, saved in the document for whoever opens it next. On a phone the board gets the
 screen: the panel is a bottom sheet behind a tab dock, and its handle drags.
 
+A `.sqdf.json` opens the sequence workspace and a `.sysdf.json` the system map, where each
+drawing opened from it carries a strip to the others. A `.dmdf.json` opens the **decision
+workspace**: the decision model drawn (inputs, questions, tables, the person who rules), each
+element answering to its focus name, so a step, a tour and a mark work on it. It does not edit
+the document yet (Spec 85).
+
 It is not the engine (`@miadi/stateloom-engine` runs machines) and not the hub
 (`@miadi/stateloom` sequences the live document). It is the human-facing surface
-onto the same `.smdf.json` the agent-facing MCP server writes.
+onto the same documents the agent-facing MCP server writes.
 
 ## Install
 

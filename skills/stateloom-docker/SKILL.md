@@ -7,6 +7,11 @@ description: Run the entire stateloom loom — hub, visual canvas, MCP server an
 
 One image, `jgwill/stateloom`. Four processes inside it. **One port.**
 
+The image installs the npm packages when it is built. Its `latest` (0.1.9, built 2026-11-13)
+predates the decision model: it carries mcp 0.4.1, cli 0.1.7 and web 0.3.5, so it has no
+decision tools, no `smcx decide` and no decision workspace until the image is rebuilt. For those,
+run the npm packages (`stateloom-setup`).
+
 ```
                     docker
    ┌──────────────────────────────────────────────┐

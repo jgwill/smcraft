@@ -35,6 +35,8 @@ smcx load ./another.smdf.json                # replace the whole definition
 smcx watch --as ascii                        # stream the live doc until Ctrl-C
 smcx presence                                # print the peer roster and exit
 smcx open --web http://localhost:4598        # open the web designer
+smcx stage show --say "the new state" --focus state:Paid   # show the person one step (Spec 83)
+smcx marks await                             # wait for the person's next mark
 ```
 
 ### Global options
@@ -103,6 +105,8 @@ smcx render --as png --stamp            # → ep252--OrderWorkflow--260803093500
 | `--open` | Open the result in the platform viewer |
 
 `png` goes through whichever rasterizer the host has — librsvg, Inkscape, ImageMagick, or headless Chrome, tried in that order. `svg` needs none. The command prints the absolute path it wrote.
+
+A decision model (`.dmdf.json`) renders as `svg`, `png` or `mermaid` beside the document (`<name>.dmd.svg`, `.dmd.png`, `.dmd.mmd`). It has no `ascii` drawing.
 
 ## Programmatic renderers
 
