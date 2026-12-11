@@ -1,4 +1,4 @@
-# Stateloom — the drawing loom of the Miadi Factory
+# Stateloom(Loomino/Weaverbird) — the drawing loom of the Miadi Factory
 
 *Repository `jgwill/smcraft` (State Machine Craft). The packages are `@miadi/stateloom-*`.*
 
