@@ -31,8 +31,34 @@ import type { StageContext, TourDefinition, TourStep } from "@miadi/stateloom-pr
 // ─── The conversation's shapes, as the service answers ───────────────
 
 export interface CompanionPresence {
-  state: "listening" | "answering" | "answered" | "away";
+  state: "listening" | "answering" | "answered" | "waking" | "away";
   takes?: string[];
+  /** Her open session in the episode: whether a take wakes it. */
+  companion?: { session?: string; wakes?: boolean } | null;
+  /** A session the service started for a take. */
+  start?: { state?: string; session?: string; detail?: string } | null;
+  /** The service starts her session for a take nobody listens to. */
+  takeStarts?: boolean;
+}
+
+/** What storing a take did where nobody listened: the service started her session, or used the one there. */
+export interface CompanionStart {
+  state: "starting" | "started" | "used" | "held" | "failed";
+  session?: string;
+  detail?: string;
+}
+
+/** What happens next to a take that was just stored, in words. */
+export function takeTold(presence: CompanionPresence, start?: CompanionStart | null): string {
+  if (start?.state === "starting") return " Mia's session is starting in this episode; she hears this take when it is ready.";
+  if (start?.state === "started") return " Mia's session started in this episode; she hears this take there.";
+  if (start?.state === "used") return " Mia's session is already open in this episode; she hears this take there.";
+  if (start?.state === "failed") return ` Mia's session did not start${start.detail ? `: ${start.detail}` : ""}. The take is kept, and her reply comes here when a session answers it.`;
+  if (presence.state === "listening") return " The session listening there will hear it.";
+  if (presence.state === "answering") return " Mia is answering an earlier take; she hears this one next.";
+  if (presence.state === "answered") return " The session hears it as soon as it listens again.";
+  if (presence.state === "waking" || presence.companion?.wakes) return " Mia's session is open, and is given this take as soon as it is free.";
+  return " No session is listening yet; the take waits, and her reply comes here when one answers.";
 }
 
 export interface CompanionTake {
@@ -160,7 +186,7 @@ export function threadKey(items: readonly CompanionItem[], presence?: CompanionP
             ? `m${i.id}:${i.status}:${i.replies.length}`
             : `${i.take}:${i.text.length}`,
       )
-      .join(",") + `|${presence?.state ?? ""}`
+      .join(",") + `|${presence?.state ?? ""}:${presence?.start?.state ?? ""}:${presence?.companion?.wakes ? 1 : 0}`
   );
 }
 
@@ -553,15 +579,14 @@ export function createTakeRecorder(opts: TakeRecorderOptions): TakeRecorder {
     set({ state: "sending", message: `Sending ${kb(blob.size)}, then transcribing and storing…`, error: false });
     try {
       const r = await doFetch(`${base}takes?${query()}`, { method: "POST", headers: { "content-type": (blob.type || "audio/mp4").split(";")[0] }, body: blob });
-      const answer = (await r.json()) as { success?: boolean; error?: string; take?: string; english?: string; transcriptError?: string; presence?: CompanionPresence; listening?: boolean };
+      const answer = (await r.json()) as { success?: boolean; error?: string; take?: string; english?: string; transcriptError?: string; presence?: CompanionPresence; listening?: boolean; companion?: CompanionStart };
       if (!answer.success || !answer.take) throw new Error(answer.error || `HTTP ${r.status}`);
       pending = null;
       rec = "";
       const presence = answer.presence ?? { state: answer.listening ? "listening" : "away" };
       const told = answer.transcriptError
         ? ` Transcription failed, so no session wakes yet: ${answer.transcriptError}`
-        : ({ listening: " The session listening there will hear it.", answering: " Mia is answering an earlier take; she hears this one next.", answered: " The session hears it as soon as it listens again." } as Record<string, string>)[presence.state]
-          ?? " No session is listening yet; the take waits, and her reply comes here when one answers.";
+        : takeTold(presence, answer.companion);
       set({ state: "idle", seconds: 0, held: 0, message: `Take ${answer.take} is in the episode.${told}`, error: !!answer.transcriptError, stored: { take: answer.take, english: answer.english ?? "", transcriptError: answer.transcriptError, presence } });
       if (!answer.transcriptError) opts.onStored?.(answer.take);
     } catch (e) {

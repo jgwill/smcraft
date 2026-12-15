@@ -61,6 +61,8 @@ export { MarkComposer, MarkThread, MarksPanel, MarkNotice } from "./MarkCards.js
 export { useMarksRead, loadMarksRead, saveMarksRead, marksReadKey } from "./marksRead.js";
 // Talking with a companion from the canvas (Spec 84).
 export { CompanionDock } from "./CompanionDock.js";
+export { presenceLine } from "./presence.js";
+export type { DockPresence, PresenceLine } from "./presence.js";
 export type { CompanionDockProps, DockItem, DockMark, DockReply, DockStep, DockTake } from "./CompanionDock.js";
 export {
   MicIcon,

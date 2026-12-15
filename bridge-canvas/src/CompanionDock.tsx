@@ -23,6 +23,7 @@ import type { CSSProperties } from "react";
 import { themeStyle, type CanvasTheme } from "./theme.js";
 import { CloseIcon, MicIcon, PinIcon, PlayIcon, SpeakerIcon, StopIcon, ThumbDownIcon, ThumbUpIcon } from "./icons.js";
 import { drawingName, markPlace, markStanding, marksSummary } from "./names.js";
+import { presenceLine, type DockPresence } from "./presence.js";
 
 export interface DockTake {
   kind: "take";
@@ -89,7 +90,7 @@ export interface CompanionDockProps {
   episode: string | null;
   episodes?: readonly { path: string; number: number }[];
   onEpisode?: (path: string) => void;
-  presence: { state: string; takes?: string[] } | null;
+  presence: DockPresence | null;
   recorder: { state: "idle" | "starting" | "recording" | "sending" | "retry"; seconds: number; held: number; message: string; error: boolean; unavailable?: string };
   onRecord: () => void;
   items: readonly DockItem[];
@@ -129,22 +130,6 @@ function litOf(step: DockStep): string {
   const bare = names.map((n) => (n.startsWith("message:") ? `#${n.slice(8)}` : n.slice(n.indexOf(":") + 1)));
   if (!bare.length) return "";
   return bare.length <= 2 ? bare.join(", ") : `${bare.slice(0, 2).join(", ")} +${bare.length - 2}`;
-}
-
-function presenceLine(who: string, presence: CompanionDockProps["presence"], episode: string | null): { text: string; word: string; away: boolean } {
-  if (!episode) return { text: "Choose the episode you are speaking in.", word: "no episode", away: true };
-  switch (presence?.state) {
-    case "listening":
-      return { text: `${who} is listening.`, word: "listening", away: false };
-    case "answering": {
-      const takes = presence.takes?.length ? ` take ${presence.takes.join(", ")}` : "";
-      return { text: `${who} is answering${takes}.`, word: `answering${takes}`, away: false };
-    }
-    case "answered":
-      return { text: `${who} has answered and is getting ready to listen again.`, word: "answered", away: false };
-    default:
-      return { text: `Nobody is listening yet. A take waits in the episode until ${who} does.`, word: "away", away: true };
-  }
 }
 
 /** Who said it, as the conversation names them: the person is "You". */

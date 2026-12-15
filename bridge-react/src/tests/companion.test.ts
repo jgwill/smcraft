@@ -14,6 +14,7 @@ import {
   readThreadItems,
   replyTour,
   takeContext,
+  takeTold,
   threadKey,
   type CompanionMark,
   type CompanionReply,
@@ -145,6 +146,16 @@ test("a failed send keeps the recording for Send again; a recorder error keeps w
   assert.equal(r.getSnapshot().state, "retry");
   assert.match(r.getSnapshot().message, /stopped with an error/);
   r.destroy();
+});
+
+test("a stored take says who comes: the session starting, the one woken, or nobody", () => {
+  assert.match(takeTold({ state: "away", takeStarts: true, start: { state: "starting" } }, { state: "starting" }), /Mia's session is starting in this episode; she hears this take/);
+  assert.match(takeTold({ state: "away" }, { state: "failed", detail: "tide is not here" }), /did not start: tide is not here\. The take is kept/);
+  assert.match(takeTold({ state: "waking" }), /is given this take as soon as it is free/);
+  assert.match(takeTold({ state: "away", companion: { session: "episode-590-mia-companion", wakes: true } }), /Mia's session is open/);
+  assert.match(takeTold({ state: "listening" }), /will hear it/);
+  assert.match(takeTold({ state: "away" }), /No session is listening yet/);
+  assert.notEqual(threadKey([], { state: "away" }), threadKey([], { state: "away", start: { state: "starting" } }), "the line on screen follows the start");
 });
 
 test("no episode, or a refused microphone, says so and records nothing", async () => {
