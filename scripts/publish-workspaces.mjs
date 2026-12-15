@@ -289,7 +289,8 @@ const REQUIRED_PAYLOAD = {
  */
 function packCheckOne(entry) {
 	const out = run(['pack', '--dry-run', '--json'], join(ROOT, entry.dir), true);
-	const [info] = JSON.parse(out);
+	// npm 12 answers an object keyed by package name; npm 11 and earlier, an array.
+	const [info] = Object.values(JSON.parse(out));
 	const packed = new Set((info.files || []).map((f) => f.path));
 	const missing = entryPoints(entry.data).filter((p) => !packed.has(p));
 
